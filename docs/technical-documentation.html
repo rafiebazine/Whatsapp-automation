@@ -1276,24 +1276,47 @@ form-action 'none';</code></pre>
                 </div>
 
                 <h2>Runtime Data Directory</h2>
+                <p>The runtime data directory is resolved once at startup in <code>electron/main.js</code>:</p>
+                <ul>
+                    <li><code>WGM_DATA_DIR</code>, resolved with <code>path.resolve()</code>, when the environment variable is set.</li>
+                    <li>Otherwise Electron's <code>app.getPath('userData')</code> directory.</li>
+                </ul>
+
+                <table class="param-table">
+                    <tr><th>Platform</th><th>Typical path</th></tr>
+                    <tr><td>Linux</td><td><code>~/.config/WhatsApp Group Manager</code></td></tr>
+                    <tr><td>Windows</td><td><code>%APPDATA%\WhatsApp Group Manager</code></td></tr>
+                    <tr><td>macOS</td><td><code>~/Library/Application Support/WhatsApp Group Manager</code></td></tr>
+                </table>
+
+                <p>The Settings page does not display this path. The runtime layout is:</p>
                 <div class="file-tree">
                     <div class="file-tree-item folder">&lt;userData&gt;/</div>
                     <div class="file-tree-indent">
-                        <div class="file-tree-item">auth-vault.json — Vault with wrapped keys</div>
-                        <div class="file-tree-item">whatsapp-group-manager.enc — Encrypted database</div>
+                        <div class="file-tree-item">auth-vault.json — Encrypted vault with password- and recovery-wrapped database key</div>
+                        <div class="file-tree-item">whatsapp-group-manager.json — AES-256-GCM encrypted database envelope</div>
+                        <div class="file-tree-item">whatsapp-group-manager.json.migrated-&lt;timestamp&gt;.enc — Encrypted legacy-migration backup</div>
                         <div class="file-tree-item folder">sessions/</div>
                         <div class="file-tree-indent">
                             <div class="file-tree-item folder">&lt;account-id&gt;/</div>
                             <div class="file-tree-indent">
-                                <div class="file-tree-item">auth.enc — Encrypted Baileys auth state</div>
+                                <div class="file-tree-item">auth.enc — AES-256-GCM encrypted Baileys auth and Signal session state</div>
                             </div>
                         </div>
-                        <div class="file-tree-item folder">backups/</div>
+                        <div class="file-tree-item folder">diagnostics/</div>
                         <div class="file-tree-indent">
-                            <div class="file-tree-item">migration-*.enc — Encrypted migration backups</div>
+                            <div class="file-tree-item">contact-diagnostics.json — Optional redacted diagnostic report</div>
                         </div>
                     </div>
                 </div>
+
+                <h3>Encryption and contents</h3>
+                <ul>
+                    <li>The database file is a JSON envelope encrypted with AES-256-GCM using AAD <code>wgm-db-v2</code>. Its data-encryption key (DEK) is wrapped by both the password and recovery key in <code>auth-vault.json</code> using scrypt-derived key-encryption keys.</li>
+                    <li>Each account's <code>auth.enc</code> is encrypted with the session master key using AES-256-GCM and AAD <code>wgm-auth-v2|&lt;accountId&gt;</code>.</li>
+                    <li>The vault, database, and auth state are decrypted only in memory while the app is unlocked and an account is connecting. Locking the app clears the in-memory keys and stops sessions.</li>
+                    <li>The data directory is created with <code>0700</code> permissions and files with <code>0600</code> permissions on Linux. Windows uses restrictive ACLs. All reads and writes are root-bound by <code>secure-fs.js</code>, which rejects path traversal and symlink components.</li>
+                </ul>
             </section>
 
             <!-- Configuration Section -->

@@ -9,7 +9,6 @@ const state = {
   settings: null,
   contacts: [],
   contactsCount: 0,
-  dataDir: '',
   pageData: {},
   currentGroupId: null,
   pendingQr: null,
@@ -1670,12 +1669,6 @@ function renderSettings() {
           </button>
         </div>
 
-        <div class="section-title"><h3>Local data</h3></div>
-        <div class="card settings-section">
-          <div class="row-title" style="font-size:14px">Encrypted local storage</div>
-          <div class="helper-text" style="margin-top:5px">The database and each Baileys auth folder use AES-256-GCM. The database key is wrapped by your password and recovery key in auth-vault.json.</div>
-          <div class="helper-text" style="margin-top:10px">Data folder: <span style="color:var(--ink-soft);word-break:break-all">${esc(state.dataDir || 'Loading…')}</span></div>
-        </div>
       </div>
     </main>`;
 
@@ -2326,7 +2319,6 @@ async function boot() {
     state.locked = Boolean(status.locked);
     state.vaultMissing = Boolean(status.vaultMissing);
     state.mustChangePassword = Boolean(status.mustChangePassword);
-    state.dataDir = status.dataDir || '';
     if (status.authenticated) {
       await enterApp();
     } else {

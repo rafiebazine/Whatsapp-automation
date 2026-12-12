@@ -31,8 +31,7 @@ const INVOKE_CHANNELS = new Set([
   'accounts:remove',
   'settings:get',
   'settings:update',
-  'import:parse',
-  'app:dataDir'
+  'import:parse'
 ]);
 
 const EVENT_CHANNELS = new Set([

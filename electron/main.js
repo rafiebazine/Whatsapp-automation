@@ -400,8 +400,7 @@ const IPC_SCHEMAS = {
   'accounts:remove': ['string'],
   'settings:get': [],
   'settings:update': ['object'],
-  'import:parse': ['string', 'binary'],
-  'app:dataDir': []
+  'import:parse': ['string', 'binary']
 };
 
 const IPC_MAX_BYTES = 16 * 1024 * 1024;
@@ -691,8 +690,7 @@ function registerIpc() {
       username: currentUser || (hasVault ? vault.getUsername() : (db.data.auth ? db.data.auth.username : '')),
       databaseEncrypted: databaseState === 'encrypted',
       vaultMissing: databaseState === 'encrypted' && !hasVault,
-      persistenceError: Boolean(db && db.hasPersistenceError && db.hasPersistenceError()),
-      dataDir: DATA_DIR
+      persistenceError: Boolean(db && db.hasPersistenceError && db.hasPersistenceError())
     };
   });
 
@@ -1014,10 +1012,6 @@ function registerIpc() {
     }
   });
 
-  handle('app:dataDir', async () => {
-    requireAuth();
-    return DATA_DIR;
-  });
 }
 
 async function boot() {
