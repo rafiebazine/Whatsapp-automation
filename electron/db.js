@@ -13,6 +13,7 @@ const {
   formatPhone,
   participantIdentity,
   identityKeys,
+  identityMatches,
   normalizeAdminId,
   sanitizeContactName,
   mergeContactRecords
@@ -683,7 +684,13 @@ class Database {
     if (!member || typeof member !== 'object') return member;
     const resolved = this.contactName(member);
     const fallback = sanitizeContactName(member.displayName) || sanitizeContactName(member.name);
-    return { ...member, displayName: resolved || fallback || '' };
+    return { ...member, displayName: resolved || fallback || this.accountAliasFor(member) || '' };
+  }
+
+  // Linked accounts have no contact record, so their alias is the only name we hold.
+  accountAliasFor(value) {
+    const account = (this.data.accounts || []).find((item) => identityMatches(item, value));
+    return account ? sanitizeContactName(account.alias) : '';
   }
 
   refreshCachedDisplayNames(changedContacts) {

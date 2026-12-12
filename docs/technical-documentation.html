@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Group Manager - Technical Documentation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #fafafa;
+            --bg-sidebar: #f8f9fa;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #9ca3af;
+            --border-color: #e5e7eb;
+            --accent-color: #075E54;
+            --accent-hover: #128C7E;
+            --danger-color: #dc2626;
+            --warning-color: #f59e0b;
+            --info-color: #34B7F1;
+            --success-color: #25D366;
+            --success-bg: #dcfce7;
+            --warning-bg: #fef3c7;
+            --danger-bg: #fee2e2;
+            --info-bg: #e0f2fe;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --sidebar-width: 300px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        /* Layout */
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 24px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h1 i {
+            color: var(--accent-color);
+        }
+
+        .sidebar-header span {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 4px;
+        }
+
+        .nav-section {
+            padding: 8px 20px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            margin: 2px 0;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.15s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .nav-link i {
+            width: 18px;
+            font-size: 14px;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 40px 60px;
+            max-width: 950px;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 40px 0 16px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        h2:first-of-type {
+            border-top: none;
+            padding-top: 0;
+            margin-top: 32px;
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 24px 0 12px;
+            color: var(--text-primary);
+        }
+
+        h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 20px 0 10px;
+            color: var(--text-secondary);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        .lead {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        /* Callouts */
+        .callout {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid;
+        }
+
+        .callout-info {
+            background: var(--info-bg);
+            border-color: var(--info-color);
+        }
+
+        .callout-warning {
+            background: var(--warning-bg);
+            border-color: var(--warning-color);
+        }
+
+        .callout-danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-color);
+        }
+
+        .callout-success {
+            background: var(--success-bg);
+            border-color: var(--success-color);
+        }
+
+        .callout-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+
+        li {
+            margin: 8px 0;
+            color: var(--text-secondary);
+        }
+
+        /* Code blocks */
+        code {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+        }
+
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 16px 0;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Architecture diagrams */
+        .arch-diagram {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 24px 0;
+            font-family: 'SF Mono', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            overflow-x: auto;
+        }
+
+        .arch-box {
+            display: inline-block;
+            border: 2px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 6px;
+            margin: 4px;
+            background: white;
+        }
+
+        .arch-box.main {
+            border-color: var(--accent-color);
+            background: #e8f5f3;
+        }
+
+        .arch-box.secondary {
+            border-color: var(--info-color);
+            background: #e3f2fd;
+        }
+
+        .arch-box.storage {
+            border-color: var(--warning-color);
+            background: #fff8e1;
+        }
+
+        /* File tree */
+        .file-tree {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'SF Mono', monospace;
+            font-size: 14px;
+        }
+
+        .file-tree-item {
+            padding: 4px 0;
+            color: var(--text-secondary);
+        }
+
+        .file-tree-item.folder {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .file-tree-indent {
+            padding-left: 20px;
+        }
+
+        /* Status badges */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: var(--success-bg);
+            color: #166534;
+        }
+
+        .badge-warning {
+            background: var(--warning-bg);
+            color: #92400e;
+        }
+
+        .badge-danger {
+            background: var(--danger-bg);
+            color: #991b1b;
+        }
+
+        .badge-info {
+            background: var(--info-bg);
+            color: #0369a1;
+        }
+
+        /* Parameter table */
+        .param-table {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .param-table th {
+            background: var(--bg-sidebar);
+        }
+
+        .param-name {
+            font-weight: 600;
+            font-family: 'SF Mono', monospace;
+            color: var(--accent-color);
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-code"></i> Technical Docs</h1>
+                <span>WhatsApp Group Manager v1.0</span>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Architecture</div>
+                <a href="#overview" class="nav-link active" onclick="showSection('overview')">
+                    <i class="fas fa-sitemap"></i> System Overview
+                </a>
+                <a href="#stack" class="nav-link" onclick="showSection('stack')">
+                    <i class="fas fa-layer-group"></i> Tech Stack
+                </a>
+                <a href="#data-model" class="nav-link" onclick="showSection('data-model')">
+                    <i class="fas fa-database"></i> Data Model
+                </a>
+                <a href="#ipc" class="nav-link" onclick="showSection('ipc')">
+                    <i class="fas fa-exchange-alt"></i> IPC Architecture
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Core Systems</div>
+                <a href="#session" class="nav-link" onclick="showSection('session')">
+                    <i class="fas fa-plug"></i> Session Management
+                </a>
+                <a href="#queue" class="nav-link" onclick="showSection('queue')">
+                    <i class="fas fa-tasks"></i> Job Queue System
+                </a>
+                <a href="#rotation" class="nav-link" onclick="showSection('rotation')">
+                    <i class="fas fa-sync-alt"></i> Account Rotation
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Security</div>
+                <a href="#security-overview" class="nav-link" onclick="showSection('security-overview')">
+                    <i class="fas fa-shield-alt"></i> Security Architecture
+                </a>
+                <a href="#encryption" class="nav-link" onclick="showSection('encryption')">
+                    <i class="fas fa-lock"></i> Encryption & Keys
+                </a>
+                <a href="#auth" class="nav-link" onclick="showSection('auth')">
+                    <i class="fas fa-key"></i> Authentication
+                </a>
+                <a href="#hardening" class="nav-link" onclick="showSection('hardening')">
+                    <i class="fas fa-user-shield"></i> Process Hardening
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Reference</div>
+                <a href="#file-structure" class="nav-link" onclick="showSection('file-structure')">
+                    <i class="fas fa-folder-tree"></i> File Structure
+                </a>
+                <a href="#config" class="nav-link" onclick="showSection('config')">
+                    <i class="fas fa-cog"></i> Configuration
+                </a>
+                <a href="#bugs" class="nav-link" onclick="showSection('bugs')">
+                    <i class="fas fa-bug"></i> Known Issues
+                </a>
+                <a href="#limits" class="nav-link" onclick="showSection('limits')">
+                    <i class="fas fa-ruler"></i> Technical Limits
+                </a>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <h1>System Overview</h1>
+                <p class="lead">Technical architecture of the WhatsApp Group Manager desktop application.</p>
+
+                <h2>High-Level Architecture</h2>
+                <div class="arch-diagram">
+<pre>
+┌─────────────────────────────────────────────────────────────────────┐
+│                        ELECTRON APPLICATION                         │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌─────────────────┐          IPC           ┌──────────────────┐   │
+│  │   RENDERER      │◄──────────────────────►│   MAIN PROCESS   │   │
+│  │   (Sandboxed)   │    Validated Channels  │                  │   │
+│  │                 │                        │  ┌────────────┐  │   │
+│  │  ┌───────────┐  │                        │  │  Baileys   │  │   │
+│  │  │  Web UI   │  │                        │  │  Sessions  │──┼───┼──► WhatsApp
+│  │  │ HTML/CSS  │  │                        │  └────────────┘  │   │    Servers
+│  │  │    JS     │  │                        │                  │   │
+│  │  └───────────┘  │                        │  ┌────────────┐  │   │
+│  │        │        │                        │  │   Queue    │  │   │
+│  │  ┌───────────┐  │                        │  │  Scheduler │  │   │
+│  │  │  Preload  │  │                        │  └────────────┘  │   │
+│  │  │  Bridge   │  │                        │                  │   │
+│  │  └───────────┘  │                        │  ┌────────────┐  │   │
+│  └─────────────────┘                        │  │ Secure FS  │  │   │
+│                                             │  └────────────┘  │   │
+│                                             └────────┬─────────┘   │
+│                                                      │             │
+└──────────────────────────────────────────────────────┼─────────────┘
+                                                       │
+                           ┌───────────────────────────┴───────────────┐
+                           │            LOCAL STORAGE                   │
+                           │  ┌──────────────┐  ┌──────────────────┐   │
+                           │  │ auth-vault   │  │ Encrypted DB     │   │
+                           │  │   .json      │  │  (SQLite)        │   │
+                           │  └──────────────┘  └──────────────────┘   │
+                           │  ┌──────────────────────────────────────┐ │
+                           │  │ sessions/<id>/auth.enc               │ │
+                           │  │   (Encrypted Baileys auth state)     │ │
+                           │  └──────────────────────────────────────┘ │
+                           └───────────────────────────────────────────┘
+</pre>
+                </div>
+
+                <h2>Process Model</h2>
+                <table>
+                    <tr>
+                        <th>Process</th>
+                        <th>Responsibilities</th>
+                        <th>Security Context</th>
+                    </tr>
+                    <tr>
+                        <td><code>Main Process</code></td>
+                        <td>Baileys sessions, job queue, database, vault, file I/O</td>
+                        <td>Full Node.js access, trusted</td>
+                    </tr>
+                    <tr>
+                        <td><code>Renderer Process</code></td>
+                        <td>UI rendering, user interactions</td>
+                        <td>Sandboxed, untrusted, CSP enforced</td>
+                    </tr>
+                    <tr>
+                        <td><code>Preload Script</code></td>
+                        <td>IPC bridge, channel whitelist</td>
+                        <td>Context-isolated bridge</td>
+                    </tr>
+                </table>
+
+                <h2>Key Design Principles</h2>
+                <ul>
+                    <li><strong>Local-first:</strong> No external servers; data stays on the user's machine</li>
+                    <li><strong>Encrypted at rest:</strong> Database and sessions encrypted with AES-256-GCM</li>
+                    <li><strong>Defense in depth:</strong> Multiple security layers (sandbox, CSP, IPC validation)</li>
+                    <li><strong>Fail-closed:</strong> Persistence failures abort operations, not silently continue</li>
+                    <li><strong>Uncertain state tracking:</strong> Actions that can't be confirmed are never auto-retried</li>
+                </ul>
+            </section>
+
+            <!-- Tech Stack Section -->
+            <section id="stack" class="content-section">
+                <h1>Technology Stack</h1>
+                <p class="lead">Core technologies and dependencies powering the application.</p>
+
+                <h2>Runtime & Framework</h2>
+                <table>
+                    <tr>
+                        <th>Technology</th>
+                        <th>Version</th>
+                        <th>Purpose</th>
+                    </tr>
+                    <tr>
+                        <td><code>Electron</code></td>
+                        <td>45.4.1</td>
+                        <td>Desktop application framework</td>
+                    </tr>
+                    <tr>
+                        <td><code>Node.js</code></td>
+                        <td>Bundled with Electron</td>
+                        <td>JavaScript runtime (main process)</td>
+                    </tr>
+                    <tr>
+                        <td><code>Chromium</code></td>
+                        <td>Bundled with Electron</td>
+                        <td>Renderer engine</td>
+                    </tr>
+                </table>
+
+                <h2>Core Libraries</h2>
+                <table>
+                    <tr>
+                        <th>Library</th>
+                        <th>Purpose</th>
+                    </tr>
+                    <tr>
+                        <td><code>@whiskeysockets/baileys</code></td>
+                        <td>WhatsApp Web Multi-Device protocol implementation</td>
+                    </tr>
+                    <tr>
+                        <td><code>better-sqlite3</code></td>
+                        <td>Synchronous SQLite3 bindings for Node.js</td>
+                    </tr>
+                    <tr>
+                        <td><code>xlsx (SheetJS)</code></td>
+                        <td>Spreadsheet parsing (CSV, XLSX)</td>
+                    </tr>
+                    <tr>
+                        <td><code>bcrypt</code></td>
+                        <td>Password hashing</td>
+                    </tr>
+                    <tr>
+                        <td><code>libphonenumber-js</code></td>
+                        <td>Phone number parsing and validation</td>
+                    </tr>
+                </table>
+
+                <h2>Build Tools</h2>
+                <table>
+                    <tr>
+                        <th>Tool</th>
+                        <th>Version</th>
+                        <th>Purpose</th>
+                    </tr>
+                    <tr>
+                        <td><code>electron-builder</code></td>
+                        <td>26.18.0</td>
+                        <td>Application packaging and distribution</td>
+                    </tr>
+                    <tr>
+                        <td><code>@electron/fuses</code></td>
+                        <td>Latest</td>
+                        <td>Compile-time security feature toggles</td>
+                    </tr>
+                    <tr>
+                        <td><code>mocha</code></td>
+                        <td>Latest</td>
+                        <td>Test framework</td>
+                    </tr>
+                </table>
+
+                <h2>Build Outputs</h2>
+                <table>
+                    <tr>
+                        <th>Platform</th>
+                        <th>Format</th>
+                        <th>Notes</th>
+                    </tr>
+                    <tr>
+                        <td>Windows</td>
+                        <td>NSIS Installer, Portable</td>
+                        <td>SHA-256 signed when configured</td>
+                    </tr>
+                    <tr>
+                        <td>Linux</td>
+                        <td>AppImage</td>
+                        <td>Requires FUSE or extraction</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- Data Model Section -->
+            <section id="data-model" class="content-section">
+                <h1>Data Model</h1>
+                <p class="lead">Database schema and entity relationships.</p>
+
+                <h2>Entity Diagram</h2>
+                <div class="arch-diagram">
+<pre>
+┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐
+│  AdminAccount   │       │      Group      │       │     Member      │
+├─────────────────┤       ├─────────────────┤       ├─────────────────┤
+│ id (PK)         │       │ id (PK, JID)    │       │ groupId (FK)    │
+│ alias           │◄─────►│ name            │◄─────►│ jid             │
+│ phoneNumber     │ M:N   │ memberCount     │ 1:N   │ phoneNumber     │
+│ authFolder      │       │ lastSyncedAt    │       │ displayName     │
+│ status          │       │ hasOngoingAction│       │ isAdmin         │
+│ dailyActionCount│       │ hasError        │       │ joinedViaApp    │
+│ dailyActionLimit│       └─────────────────┘       │ addedAt         │
+│ lastActiveAt    │                                 └─────────────────┘
+│ connectedAt     │
+└─────────────────┘
+        │
+        │ 1:N
+        ▼
+┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐
+│      Job        │       │   JobTarget     │       │     Contact     │
+├─────────────────┤       ├─────────────────┤       ├─────────────────┤
+│ id (PK)         │◄─────►│ jobId (FK)      │       │ phoneNumber(PK) │
+│ type            │ 1:N   │ jid             │       │ name            │
+│ groupId (FK)    │       │ status          │       │ sourceAccountId │
+│ status          │       │ errorMessage    │       │ lastSyncedAt    │
+│ createdAt       │       │ processedAt     │       └─────────────────┘
+│ startedAt       │       │ accountUsed     │
+│ completedAt     │       └─────────────────┘
+│ progress        │
+└─────────────────┘
+</pre>
+                </div>
+
+                <h2>AdminAccount</h2>
+                <table class="param-table">
+                    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+                    <tr><td class="param-name">id</td><td>TEXT</td><td>Unique identifier</td></tr>
+                    <tr><td class="param-name">alias</td><td>TEXT</td><td>User-defined display name</td></tr>
+                    <tr><td class="param-name">phoneNumber</td><td>TEXT</td><td>Linked phone number</td></tr>
+                    <tr><td class="param-name">authFolder</td><td>TEXT</td><td>Path relative to sessions root</td></tr>
+                    <tr><td class="param-name">status</td><td>TEXT</td><td>connected | disconnected | paused | needsRelink</td></tr>
+                    <tr><td class="param-name">dailyActionCount</td><td>INTEGER</td><td>Actions performed today</td></tr>
+                    <tr><td class="param-name">dailyActionLimit</td><td>INTEGER</td><td>Maximum actions per day</td></tr>
+                    <tr><td class="param-name">lastActiveAt</td><td>TEXT</td><td>ISO timestamp of last action</td></tr>
+                </table>
+
+                <h2>Job Status State Machine</h2>
+                <div class="arch-diagram">
+<pre>
+                    ┌──────────┐
+                    │  queued  │
+                    └────┬─────┘
+                         │ scheduler picks job
+                         ▼
+                    ┌──────────┐
+           ┌────────│ running  │────────┐
+           │        └────┬─────┘        │
+           │             │              │
+    all succeeded    some failed    all failed
+           │             │              │
+           ▼             ▼              ▼
+     ┌───────────┐ ┌───────────┐ ┌───────────┐
+     │ completed │ │  partial  │ │  failed   │
+     └───────────┘ └───────────┘ └───────────┘
+
+                 ┌─────────────┐
+                 │needs-review │  (uncertain targets)
+                 └─────────────┘
+</pre>
+                </div>
+
+                <h2>JobTarget Status</h2>
+                <table>
+                    <tr><th>Status</th><th>Description</th></tr>
+                    <tr><td><code>pending</code></td><td>Not yet processed, eligible for scheduling</td></tr>
+                    <tr><td><code>uncertain</code></td><td>Action sent but outcome unknown (crash, network error)</td></tr>
+                    <tr><td><code>success</code></td><td>Action confirmed successful</td></tr>
+                    <tr><td><code>failed</code></td><td>Action failed with known error</td></tr>
+                    <tr><td><code>skipped</code></td><td>Skipped (duplicate, already member, etc.)</td></tr>
+                </table>
+            </section>
+
+            <!-- IPC Architecture Section -->
+            <section id="ipc" class="content-section">
+                <h1>IPC Architecture</h1>
+                <p class="lead">Inter-process communication between renderer and main process.</p>
+
+                <h2>Trust Model</h2>
+                <div class="callout callout-warning">
+                    <div class="callout-title"><i class="fas fa-shield-alt"></i> Renderer is Untrusted</div>
+                    <p>The renderer process is treated as potentially compromised. All IPC calls are validated in the main process before execution.</p>
+                </div>
+
+                <h2>Validation Pipeline</h2>
+                <div class="arch-diagram">
+<pre>
+Renderer                    Preload                     Main Process
+   │                           │                              │
+   │  window.api.invoke()      │                              │
+   │──────────────────────────►│                              │
+   │                           │  ipcRenderer.invoke()        │
+   │                           │─────────────────────────────►│
+   │                           │                              │
+   │                           │              ┌───────────────┴───────────────┐
+   │                           │              │      VALIDATION PIPELINE       │
+   │                           │              ├───────────────────────────────┤
+   │                           │              │ 1. Sender frame verification   │
+   │                           │              │ 2. Local URL check             │
+   │                           │              │ 3. Channel whitelist           │
+   │                           │              │ 4. Rate limit check            │
+   │                           │              │ 5. Argument count validation   │
+   │                           │              │ 6. Argument type validation    │
+   │                           │              │ 7. Payload size check          │
+   │                           │              │ 8. Auth state verification     │
+   │                           │              │ 9. Recent-auth requirement     │
+   │                           │              │ 10. Schema validation          │
+   │                           │              └───────────────┬───────────────┘
+   │                           │                              │
+   │                           │◄─────────────────────────────│
+   │◄──────────────────────────│                              │
+</pre>
+                </div>
+
+                <h2>Channel Categories</h2>
+                <table>
+                    <tr><th>Category</th><th>Rate Limit</th><th>Auth Required</th><th>Recent Auth</th></tr>
+                    <tr><td>Authentication</td><td>20/min</td><td>No</td><td>No</td></tr>
+                    <tr><td>Read Operations</td><td>180/min</td><td>Yes</td><td>No</td></tr>
+                    <tr><td>Write Operations</td><td>180/min</td><td>Yes</td><td>Yes (10 min)</td></tr>
+                    <tr><td>Sensitive Operations</td><td>180/min</td><td>Yes</td><td>Yes (10 min)</td></tr>
+                </table>
+
+                <h2>Error Handling</h2>
+                <p>IPC errors return structured responses with safe error codes:</p>
+                <pre><code>{
+  "success": false,
+  "error": "rate_limited",
+  "message": "Too many requests. Please wait.",
+  "retryAfter": 60000
+}</code></pre>
+                <p>Sensitive information (file paths, certificate values, internal states) is never exposed in error messages.</p>
+            </section>
+
+            <!-- Session Management Section -->
+            <section id="session" class="content-section">
+                <h1>Session Management</h1>
+                <p class="lead">WhatsApp connection lifecycle and session persistence.</p>
+
+                <h2>Session Lifecycle</h2>
+                <div class="arch-diagram">
+<pre>
+                        ┌────────────────┐
+                        │  Disconnected  │
+                        └───────┬────────┘
+                                │ QR scan
+                                ▼
+                        ┌────────────────┐
+                        │   Connecting   │
+                        └───────┬────────┘
+                                │ auth success
+                ┌───────────────┼───────────────┐
+                │               ▼               │
+                │       ┌────────────────┐      │
+                │       │   Connected    │      │
+                │       └───────┬────────┘      │
+                │               │               │
+           auto-reconnect       │          connection lost
+                │               ▼               │
+                │       ┌────────────────┐      │
+                └───────│  Reconnecting  │◄─────┘
+                        └───────┬────────┘
+                                │ 3 consecutive failures
+                                ▼
+                        ┌────────────────┐
+                        │  Needs Relink  │
+                        └────────────────┘
+</pre>
+                </div>
+
+                <h2>Auth State Storage</h2>
+                <ul>
+                    <li>Each account has an encrypted auth folder: <code>sessions/&lt;account-id&gt;/auth.enc</code></li>
+                    <li>Auth state is encrypted with the session master key (stored in encrypted DB)</li>
+                    <li>Encryption: AES-256-GCM with AAD <code>wgm-auth-v2|&lt;accountId&gt;</code></li>
+                    <li>Auth state is decrypted only when app is unlocked and account is connecting</li>
+                </ul>
+
+                <h2>Baileys Events Handled</h2>
+                <table>
+                    <tr><th>Event</th><th>Handler Action</th></tr>
+                    <tr><td><code>connection.update</code></td><td>Update account status, trigger reconnect if needed</td></tr>
+                    <tr><td><code>creds.update</code></td><td>Persist encrypted auth state</td></tr>
+                    <tr><td><code>group-participants.update</code></td><td>Update local member cache</td></tr>
+                    <tr><td><code>groups.update</code></td><td>Update group metadata</td></tr>
+                    <tr><td><code>contacts.update</code></td><td>Sync contact names</td></tr>
+                </table>
+
+                <h2>Path Validation</h2>
+                <p>Session paths are strictly validated to prevent path traversal:</p>
+                <pre><code>// Validation requirements:
+// 1. authFolder must equal account.id
+// 2. Resolved path must be direct child of sessions root
+// 3. No symlinks in path components
+// 4. Component-wise traversal check from root</code></pre>
+            </section>
+
+            <!-- Queue System Section -->
+            <section id="queue" class="content-section">
+                <h1>Job Queue System</h1>
+                <p class="lead">Background job scheduling and execution.</p>
+
+                <h2>Queue Architecture</h2>
+                <div class="arch-diagram">
+<pre>
+┌─────────────────────────────────────────────────────────┐
+│                     JOB QUEUE                            │
+├─────────────────────────────────────────────────────────┤
+│                                                          │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐              │
+│  │  Job 1   │  │  Job 2   │  │  Job 3   │  ...         │
+│  │ (Add 50) │  │ (Rem 10) │  │ (Add 25) │              │
+│  └────┬─────┘  └────┬─────┘  └────┬─────┘              │
+│       │             │             │                     │
+│       └─────────────┼─────────────┘                     │
+│                     │                                   │
+│                     ▼                                   │
+│           ┌─────────────────┐                          │
+│           │   SCHEDULER     │                          │
+│           ├─────────────────┤                          │
+│           │ - Pick next     │                          │
+│           │   pending target│                          │
+│           │ - Select account│                          │
+│           │ - Apply delays  │                          │
+│           │ - Check caps    │                          │
+│           └────────┬────────┘                          │
+│                    │                                   │
+└────────────────────┼───────────────────────────────────┘
+                     │
+                     ▼
+            ┌────────────────┐
+            │   EXECUTOR     │
+            │ (single action)│
+            └────────────────┘
+</pre>
+                </div>
+
+                <h2>Execution Flow</h2>
+                <ol>
+                    <li><strong>Persist uncertain:</strong> Write target status as <code>uncertain</code> before sending</li>
+                    <li><strong>Execute action:</strong> Call Baileys API</li>
+                    <li><strong>Confirm result:</strong> Update status to <code>success</code>, <code>failed</code>, or <code>skipped</code></li>
+                    <li><strong>Handle persistence failure:</strong> If post-send persistence fails, status remains <code>uncertain</code></li>
+                </ol>
+
+                <div class="callout callout-danger">
+                    <div class="callout-title"><i class="fas fa-exclamation-triangle"></i> Uncertain State Handling</div>
+                    <p>If the app crashes or persistence fails after sending an action, the target remains <code>uncertain</code>. These targets are never auto-retried — the operator must manually verify group membership and resolve.</p>
+                </div>
+
+                <h2>Concurrency Model</h2>
+                <ul>
+                    <li>Only one WhatsApp action executes at a time across all jobs</li>
+                    <li>Multiple jobs can be queued; their targets interleave by account availability</li>
+                    <li>Queue persists to database; survives app restarts</li>
+                    <li>Auto-lock pauses queue; resume on unlock</li>
+                </ul>
+            </section>
+
+            <!-- Account Rotation Section -->
+            <section id="rotation" class="content-section">
+                <h1>Account Rotation Algorithm</h1>
+                <p class="lead">How actions are distributed across admin accounts.</p>
+
+                <h2>Selection Criteria</h2>
+                <div class="arch-diagram">
+<pre>
+Account Selection Priority:
+─────────────────────────────
+
+1. ELIGIBILITY FILTER
+   ├─ Is connected?
+   ├─ Is admin of target group?
+   ├─ Under daily cap?
+   └─ Not in batch cooldown?
+
+2. SELECTION (from eligible)
+   └─ Pick account with lowest dailyActionCount today
+
+3. POST-ACTION
+   ├─ Increment dailyActionCount
+   ├─ Update lastActiveAt
+   └─ Track batch counter
+</pre>
+                </div>
+
+                <h2>Timing Parameters</h2>
+                <table>
+                    <tr><th>Parameter</th><th>Default</th><th>Range</th></tr>
+                    <tr><td>Delay between actions</td><td>25-90 seconds (random)</td><td>Configurable</td></tr>
+                    <tr><td>Batch size</td><td>5 actions</td><td>Configurable</td></tr>
+                    <tr><td>Batch pause</td><td>3-6 minutes</td><td>Configurable</td></tr>
+                    <tr><td>Daily cap per account</td><td>20 actions</td><td>Configurable</td></tr>
+                    <tr><td>Quiet hours</td><td>23:00 - 07:00</td><td>Configurable</td></tr>
+                </table>
+
+                <h2>Error Handling</h2>
+                <ul>
+                    <li><strong>Transient failure:</strong> Retry up to 3 times with backoff</li>
+                    <li><strong>3 consecutive failures:</strong> Auto-pause account for rest of day</li>
+                    <li><strong>Rerouting:</strong> Paused account's work shifts to other eligible accounts</li>
+                </ul>
+
+                <h2>Daily Reset</h2>
+                <p>At midnight local time:</p>
+                <ul>
+                    <li>Reset <code>dailyActionCount</code> to 0 for all accounts</li>
+                    <li>Clear auto-pause flags</li>
+                    <li>Consecutive failure counters reset</li>
+                </ul>
+            </section>
+
+            <!-- Security Overview Section -->
+            <section id="security-overview" class="content-section">
+                <h1>Security Architecture</h1>
+                <p class="lead">Defense-in-depth security model.</p>
+
+                <h2>Trust Boundaries</h2>
+                <div class="arch-diagram">
+<pre>
+┌─────────────────────────────────────────────────────────────────────────┐
+│                              UNTRUSTED                                   │
+│  ┌─────────────────────────────────────────────────────────────────────┐│
+│  │  Renderer Process (sandboxed, CSP, no node, no remote fetch)        ││
+│  └────────────────────────────────┬────────────────────────────────────┘│
+│                                   │ IPC (validated)                      │
+│  ┌────────────────────────────────▼────────────────────────────────────┐│
+│  │                           TRUSTED                                    ││
+│  │  ┌───────────────┐  ┌────────────────┐  ┌────────────────────────┐  ││
+│  │  │ Main Process  │  │ Secure FS      │  │ Encrypted Storage      │  ││
+│  │  │               │  │ (0700/0600)    │  │ (AES-256-GCM)          │  ││
+│  │  └───────────────┘  └────────────────┘  └────────────────────────┘  ││
+│  └─────────────────────────────────────────────────────────────────────┘│
+└─────────────────────────────────────────────────────────────────────────┘
+
+Out of scope:
+  - OS compromise / malware with same privileges
+  - Physical access to unlocked machine
+  - User who knows password
+  - WhatsApp server-side enforcement
+</pre>
+                </div>
+
+                <h2>Protected Assets</h2>
+                <table>
+                    <tr><th>Asset</th><th>Protection</th></tr>
+                    <tr><td>WhatsApp session credentials</td><td>AES-256-GCM encryption at rest</td></tr>
+                    <tr><td>Local database</td><td>AES-256-GCM envelope encryption</td></tr>
+                    <tr><td>Password verifier</td><td>bcrypt (cost 12) + scrypt key-wrap</td></tr>
+                    <tr><td>Recovery key</td><td>Shown once, scrypt key-wrap, never logged</td></tr>
+                    <tr><td>Data folder</td><td>0700 permissions (Linux), ACL restricted (Windows)</td></tr>
+                </table>
+
+                <h2>Verification Status</h2>
+                <div class="callout callout-info">
+                    <div class="callout-title"><i class="fas fa-check-circle"></i> Test Coverage</div>
+                    <ul>
+                        <li>168 total tests, 168 passing</li>
+                        <li>68 security-specific tests</li>
+                        <li>0 npm audit vulnerabilities</li>
+                        <li>Electron fuses verified</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Encryption Section -->
+            <section id="encryption" class="content-section">
+                <h1>Encryption & Key Hierarchy</h1>
+                <p class="lead">Cryptographic architecture for data protection.</p>
+
+                <h2>Key Hierarchy</h2>
+                <div class="arch-diagram">
+<pre>
+                     ┌─────────────────┐
+                     │    Password     │
+                     └────────┬────────┘
+                              │ scrypt (N=32768, r=8, p=1)
+                              ▼
+                     ┌─────────────────┐     ┌─────────────────┐
+                     │ Password KEK    │     │  Recovery KEK   │
+                     └────────┬────────┘     └────────┬────────┘
+                              │                       │
+                              │   AES-256-GCM wrap    │
+                              └───────────┬───────────┘
+                                          ▼
+                              ┌─────────────────────┐
+                              │  DEK (256-bit)      │
+                              │  (Random, never     │
+                              │   derived from pwd) │
+                              └──────────┬──────────┘
+                                         │
+                    ┌────────────────────┼────────────────────┐
+                    │                    │                    │
+                    ▼                    ▼                    ▼
+           ┌───────────────┐    ┌───────────────┐    ┌───────────────┐
+           │  Database     │    │ Session       │    │ Session       │
+           │  Encryption   │    │ Master Key    │    │ Auth State    │
+           │  (AAD: db-v2) │    │ (in enc. DB)  │    │ (per account) │
+           └───────────────┘    └───────────────┘    └───────────────┘
+</pre>
+                </div>
+
+                <h2>Encryption Schemes</h2>
+                <table>
+                    <tr><th>Data</th><th>Algorithm</th><th>AAD</th></tr>
+                    <tr><td>Database</td><td>AES-256-GCM</td><td><code>wgm-db-v2</code></td></tr>
+                    <tr><td>DEK (password wrap)</td><td>AES-256-GCM</td><td><code>wgm-wrap-password</code></td></tr>
+                    <tr><td>DEK (recovery wrap)</td><td>AES-256-GCM</td><td><code>wgm-wrap-recovery</code></td></tr>
+                    <tr><td>Session auth state</td><td>AES-256-GCM</td><td><code>wgm-auth-v2|&lt;accountId&gt;</code></td></tr>
+                </table>
+
+                <h2>Key Derivation</h2>
+                <pre><code>// Password to KEK
+scrypt(password, salt, { N: 32768, r: 8, p: 1, dkLen: 32 })
+
+// Password verification
+bcrypt(password, { rounds: 12 })</code></pre>
+
+                <h2>Vault Structure</h2>
+                <pre><code>// auth-vault.json
+{
+  "version": 2,
+  "kdf": "scrypt",
+  "kdfParams": { "N": 32768, "r": 8, "p": 1 },
+  "passwordSalt": "...",
+  "passwordWrap": { "iv": "...", "tag": "...", "data": "..." },
+  "recoverySalt": "...",
+  "recoveryWrap": { "iv": "...", "tag": "...", "data": "..." },
+  "passwordVerifier": "$2b$12$...",
+  "failedAttempts": 0,
+  "lockoutUntil": null
+}</code></pre>
+            </section>
+
+            <!-- Authentication Section -->
+            <section id="auth" class="content-section">
+                <h1>Authentication Lifecycle</h1>
+                <p class="lead">Login, lock, recovery, and password management.</p>
+
+                <h2>State Machine</h2>
+                <div class="arch-diagram">
+<pre>
+                           ┌───────────────┐
+              ┌────────────│    LOCKED     │◄───────────┐
+              │            └───────┬───────┘            │
+              │                    │                    │
+       password failed      password ok          auto-lock
+       (escalating delay)          │               timeout
+              │                    ▼                    │
+              │            ┌───────────────┐            │
+              └────────────│   UNLOCKED    │────────────┘
+                           └───────┬───────┘
+                                   │
+                           logout / lock
+                                   │
+                                   ▼
+                           ┌───────────────┐
+                           │   LOGGED OUT  │
+                           │  (keys clear) │
+                           └───────────────┘
+</pre>
+                </div>
+
+                <h2>Password Policy</h2>
+                <ul>
+                    <li>Minimum length: 12 characters</li>
+                    <li>Maximum length: 72 UTF-8 bytes (bcrypt limit)</li>
+                    <li>Overlong passwords are rejected, not truncated</li>
+                </ul>
+
+                <h2>Lockout Policy</h2>
+                <table>
+                    <tr><th>Failed Attempts</th><th>Lockout Duration</th></tr>
+                    <tr><td>1-2</td><td>None</td></tr>
+                    <tr><td>3</td><td>30 seconds</td></tr>
+                    <tr><td>4</td><td>1 minute</td></tr>
+                    <tr><td>5</td><td>5 minutes</td></tr>
+                    <tr><td>6+</td><td>15 minutes (max)</td></tr>
+                </table>
+
+                <h2>Recovery Flow</h2>
+                <ol>
+                    <li>User enters recovery key</li>
+                    <li>Verify recovery key against stored wrap</li>
+                    <li>Unwrap DEK using recovery KEK</li>
+                    <li>Set new password and rewrap DEK</li>
+                    <li>Generate and display new recovery key</li>
+                    <li>Old recovery key is invalidated</li>
+                </ol>
+
+                <h2>Recent-Auth Requirement</h2>
+                <p>Sensitive operations require password confirmation within the last 10 minutes:</p>
+                <ul>
+                    <li>Account add/relink/remove</li>
+                    <li>Group add/delete</li>
+                    <li>Job creation</li>
+                    <li>Contact import</li>
+                    <li>Settings changes</li>
+                    <li>Recovery key regeneration</li>
+                </ul>
+            </section>
+
+            <!-- Process Hardening Section -->
+            <section id="hardening" class="content-section">
+                <h1>Process Hardening</h1>
+                <p class="lead">Electron and runtime security configurations.</p>
+
+                <h2>Electron Security Settings</h2>
+                <table>
+                    <tr><th>Setting</th><th>Value</th></tr>
+                    <tr><td><code>contextIsolation</code></td><td><code>true</code></td></tr>
+                    <tr><td><code>nodeIntegration</code></td><td><code>false</code></td></tr>
+                    <tr><td><code>sandbox</code></td><td><code>true</code></td></tr>
+                    <tr><td><code>webSecurity</code></td><td><code>true</code></td></tr>
+                    <tr><td><code>nodeIntegrationInSubFrames</code></td><td><code>false</code></td></tr>
+                    <tr><td><code>allowRunningInsecureContent</code></td><td><code>false</code></td></tr>
+                    <tr><td>Devtools (packaged)</td><td>Disabled</td></tr>
+                </table>
+
+                <h2>Content Security Policy</h2>
+                <pre><code>default-src 'self';
+script-src 'self';
+style-src 'self' 'unsafe-inline';
+img-src 'self' data:;
+font-src 'self';
+connect-src 'none';
+object-src 'none';
+base-uri 'none';
+frame-ancestors 'none';
+form-action 'none';</code></pre>
+
+                <h2>Electron Fuses (Compile-time)</h2>
+                <table>
+                    <tr><th>Fuse</th><th>State</th></tr>
+                    <tr><td><code>RunAsNode</code></td><td><span class="badge badge-success">Disabled</span></td></tr>
+                    <tr><td><code>EnableNodeOptionsEnvironmentVariable</code></td><td><span class="badge badge-success">Disabled</span></td></tr>
+                    <tr><td><code>EnableNodeCliInspectArguments</code></td><td><span class="badge badge-success">Disabled</span></td></tr>
+                    <tr><td><code>GrantFileProtocolExtraPrivileges</code></td><td><span class="badge badge-success">Disabled</span></td></tr>
+                    <tr><td><code>EnableEmbeddedAsarIntegrityValidation</code></td><td><span class="badge badge-info">Enabled</span></td></tr>
+                    <tr><td><code>OnlyLoadAppFromAsar</code></td><td><span class="badge badge-info">Enabled</span></td></tr>
+                </table>
+
+                <h2>Denied Events</h2>
+                <ul>
+                    <li>Navigation (all)</li>
+                    <li>Redirects (all)</li>
+                    <li>New window opens</li>
+                    <li>Webview attachment</li>
+                    <li>Permission requests</li>
+                    <li>Protocol handlers</li>
+                </ul>
+            </section>
+
+            <!-- File Structure Section -->
+            <section id="file-structure" class="content-section">
+                <h1>File Structure</h1>
+                <p class="lead">Source code organization and data directories.</p>
+
+                <h2>Source Tree</h2>
+                <div class="file-tree">
+                    <div class="file-tree-item folder">electron/</div>
+                    <div class="file-tree-indent">
+                        <div class="file-tree-item">main.js — Electron main process entry</div>
+                        <div class="file-tree-item">preload.js — IPC bridge (context-isolated)</div>
+                        <div class="file-tree-item">db.js — Encrypted database wrapper</div>
+                        <div class="file-tree-item">vault.js — Auth vault and key management</div>
+                        <div class="file-tree-item">secure-fs.js — Hardened file operations</div>
+                        <div class="file-tree-item">session-manager.js — Baileys session lifecycle</div>
+                        <div class="file-tree-item">queue.js — Job queue scheduler</div>
+                        <div class="file-tree-item">identity.js — JID/LID handling</div>
+                        <div class="file-tree-item">spreadsheet.js — Import parsing</div>
+                        <div class="file-tree-item">contact-import.js — Contact sync</div>
+                    </div>
+                    <div class="file-tree-item folder">src/</div>
+                    <div class="file-tree-indent">
+                        <div class="file-tree-item">index.html — UI entry point</div>
+                        <div class="file-tree-item">app.js — Renderer logic</div>
+                        <div class="file-tree-item">styles.css — Styling</div>
+                    </div>
+                    <div class="file-tree-item folder">test/</div>
+                    <div class="file-tree-indent">
+                        <div class="file-tree-item">security-*.test.js — Security tests</div>
+                        <div class="file-tree-item">*.test.js — Unit and integration tests</div>
+                    </div>
+                    <div class="file-tree-item folder">docs/</div>
+                    <div class="file-tree-indent">
+                        <div class="file-tree-item folder">security/</div>
+                        <div class="file-tree-indent">
+                            <div class="file-tree-item">SECURITY_ARCHITECTURE.md</div>
+                            <div class="file-tree-item">SECURITY_CONFIGURATION.md</div>
+                        </div>
+                    </div>
+                    <div class="file-tree-item folder">scripts/</div>
+                    <div class="file-tree-indent">
+                        <div class="file-tree-item">after-pack.js — Fuse configuration</div>
+                        <div class="file-tree-item">checksums.js — SHA-256 generation</div>
+                        <div class="file-tree-item">verify-artifacts.js — Build verification</div>
+                    </div>
+                </div>
+
+                <h2>Runtime Data Directory</h2>
+                <div class="file-tree">
+                    <div class="file-tree-item folder">&lt;userData&gt;/</div>
+                    <div class="file-tree-indent">
+                        <div class="file-tree-item">auth-vault.json — Vault with wrapped keys</div>
+                        <div class="file-tree-item">whatsapp-group-manager.enc — Encrypted database</div>
+                        <div class="file-tree-item folder">sessions/</div>
+                        <div class="file-tree-indent">
+                            <div class="file-tree-item folder">&lt;account-id&gt;/</div>
+                            <div class="file-tree-indent">
+                                <div class="file-tree-item">auth.enc — Encrypted Baileys auth state</div>
+                            </div>
+                        </div>
+                        <div class="file-tree-item folder">backups/</div>
+                        <div class="file-tree-indent">
+                            <div class="file-tree-item">migration-*.enc — Encrypted migration backups</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Configuration Section -->
+            <section id="config" class="content-section">
+                <h1>Configuration Reference</h1>
+                <p class="lead">Runtime settings and limits.</p>
+
+                <h2>Runtime Settings</h2>
+                <table class="param-table">
+                    <tr><th>Setting</th><th>Default</th><th>Range</th></tr>
+                    <tr><td class="param-name">autoLockTimeout</td><td>15 min</td><td>1-240 min</td></tr>
+                    <tr><td class="param-name">recentAuthWindow</td><td>10 min</td><td>Fixed</td></tr>
+                    <tr><td class="param-name">dailyCapPerAccount</td><td>20</td><td>Configurable</td></tr>
+                    <tr><td class="param-name">actionDelayMin</td><td>25 sec</td><td>Configurable</td></tr>
+                    <tr><td class="param-name">actionDelayMax</td><td>90 sec</td><td>Configurable</td></tr>
+                    <tr><td class="param-name">batchSize</td><td>5</td><td>Configurable</td></tr>
+                    <tr><td class="param-name">batchPauseMin</td><td>3 min</td><td>Configurable</td></tr>
+                    <tr><td class="param-name">batchPauseMax</td><td>6 min</td><td>Configurable</td></tr>
+                    <tr><td class="param-name">quietHoursStart</td><td>23:00</td><td>Configurable</td></tr>
+                    <tr><td class="param-name">quietHoursEnd</td><td>07:00</td><td>Configurable</td></tr>
+                </table>
+
+                <h2>IPC Limits</h2>
+                <table class="param-table">
+                    <tr><th>Limit</th><th>Value</th></tr>
+                    <tr><td class="param-name">Auth channel rate limit</td><td>20 req/min</td></tr>
+                    <tr><td class="param-name">Other channel rate limit</td><td>180 req/min</td></tr>
+                    <tr><td class="param-name">Max arguments per call</td><td>6</td></tr>
+                    <tr><td class="param-name">Max payload size</td><td>16 MiB</td></tr>
+                </table>
+
+                <h2>Import Limits</h2>
+                <table class="param-table">
+                    <tr><th>Limit</th><th>Value</th></tr>
+                    <tr><td class="param-name">File size</td><td>8 MiB</td></tr>
+                    <tr><td class="param-name">Rows per import</td><td>5,000</td></tr>
+                    <tr><td class="param-name">Columns</td><td>10</td></tr>
+                    <tr><td class="param-name">Cell length</td><td>1,000 chars</td></tr>
+                    <tr><td class="param-name">Sheets</td><td>10</td></tr>
+                    <tr><td class="param-name">ZIP entries (XLSX)</td><td>5,000</td></tr>
+                    <tr><td class="param-name">ZIP total uncompressed</td><td>64 MiB</td></tr>
+                    <tr><td class="param-name">ZIP compression ratio</td><td>200:1</td></tr>
+                </table>
+            </section>
+
+            <!-- Known Issues Section -->
+            <section id="bugs" class="content-section">
+                <h1>Known Issues & Bugs</h1>
+                <p class="lead">Current limitations and pending fixes.</p>
+
+                <h2>Open Issues</h2>
+                <table>
+                    <tr>
+                        <th>Issue</th>
+                        <th>Status</th>
+                        <th>Impact</th>
+                    </tr>
+                    <tr>
+                        <td>Windows native ACL verification requires Windows CI</td>
+                        <td><span class="badge badge-warning">Pending</span></td>
+                        <td>ACL not enforced/verified on Linux builds</td>
+                    </tr>
+                    <tr>
+                        <td>Unsigned artifacts (no code signing configured)</td>
+                        <td><span class="badge badge-warning">By Design</span></td>
+                        <td>Users see SmartScreen/Gatekeeper warnings</td>
+                    </tr>
+                    <tr>
+                        <td>No automatic ban detection</td>
+                        <td><span class="badge badge-info">Out of Scope</span></td>
+                        <td>Users must monitor for ban signs manually</td>
+                    </tr>
+                    <tr>
+                        <td>LID-only members show technical IDs</td>
+                        <td><span class="badge badge-info">By Design</span></td>
+                        <td>No phone number available for some members</td>
+                    </tr>
+                    <tr>
+                        <td>No macOS testing</td>
+                        <td><span class="badge badge-warning">Pending</span></td>
+                        <td>macOS support unverified</td>
+                    </tr>
+                </table>
+
+                <h2>Residual Risks</h2>
+                <ul>
+                    <li><strong>Post-send persistence failure:</strong> Cannot undo external WhatsApp action; target remains <code>uncertain</code></li>
+                    <li><strong>Password/recovery key loss:</strong> Encrypted data unrecoverable</li>
+                    <li><strong>Baileys library:</strong> Unofficial library; may break with WhatsApp updates</li>
+                    <li><strong>No real WhatsApp testing:</strong> Real QR linking and sending require user accounts</li>
+                </ul>
+
+                <h2>Not Implemented</h2>
+                <ul>
+                    <li>Message sending</li>
+                    <li>Group creation</li>
+                    <li>WhatsApp-side group deletion</li>
+                    <li>Admin promotion from app</li>
+                    <li>Multi-user access</li>
+                    <li>Cloud sync</li>
+                    <li>Data export</li>
+                </ul>
+            </section>
+
+            <!-- Technical Limits Section -->
+            <section id="limits" class="content-section">
+                <h1>Technical Limits</h1>
+                <p class="lead">System constraints and boundaries.</p>
+
+                <h2>Capacity Limits</h2>
+                <table>
+                    <tr><th>Resource</th><th>Limit</th><th>Rationale</th></tr>
+                    <tr><td>Admin accounts</td><td>4</td><td>UI design, rotation complexity</td></tr>
+                    <tr><td>Concurrent jobs</td><td>Unlimited (queued)</td><td>Single action at a time</td></tr>
+                    <tr><td>Import rows</td><td>5,000</td><td>Memory, parsing time</td></tr>
+                    <tr><td>Import file size</td><td>8 MiB</td><td>DoS prevention</td></tr>
+                    <tr><td>Contact name length</td><td>200 chars</td><td>Sanitization</td></tr>
+                </table>
+
+                <h2>Performance Characteristics</h2>
+                <table>
+                    <tr><th>Operation</th><th>Typical Time</th></tr>
+                    <tr><td>App startup (locked)</td><td>&lt;2 seconds</td></tr>
+                    <tr><td>Unlock</td><td>&lt;1 second (scrypt)</td></tr>
+                    <tr><td>Import 5000 rows</td><td>&lt;5 seconds</td></tr>
+                    <tr><td>Group member refresh</td><td>1-3 seconds</td></tr>
+                    <tr><td>Single add/remove action</td><td>1-5 seconds + delay</td></tr>
+                </table>
+
+                <h2>WhatsApp-Imposed Constraints</h2>
+                <div class="callout callout-warning">
+                    <div class="callout-title"><i class="fas fa-exclamation-triangle"></i> External Limits</div>
+                    <p>WhatsApp enforces rate limits and may restrict accounts for automation. These are not documented and can change without notice.</p>
+                </div>
+                <ul>
+                    <li>Group size limits (varies by group type)</li>
+                    <li>Add/remove rate limits (undocumented)</li>
+                    <li>Linked device limits (typically 4 + phone)</li>
+                    <li>Session expiry if phone is offline too long</li>
+                </ul>
+
+                <h2>Security Boundaries</h2>
+                <ul>
+                    <li><strong>Password strength:</strong> Security depends on password entropy</li>
+                    <li><strong>Local access:</strong> Cannot protect against privileged local attackers</li>
+                    <li><strong>Memory:</strong> Keys in memory while unlocked</li>
+                    <li><strong>Third-party deps:</strong> Supply chain trust in Baileys, SheetJS, Electron</li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`a[href="#${sectionId}"]`).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        if (window.location.hash) {
+            const sectionId = window.location.hash.substring(1);
+            if (document.getElementById(sectionId)) {
+                showSection(sectionId);
+            }
+        }
+    </script>
+</body>
+</html>

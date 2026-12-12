@@ -108,6 +108,7 @@ async function useEncryptedAuthState(folder, masterKey, accountId, options = {})
     state = { creds: initAuthCreds(), keys: {} };
   }
 
+  let closed = false;
   let writeChain = Promise.resolve();
   const persist = () => {
     const run = writeChain.then(async () => {
@@ -146,6 +147,7 @@ async function useEncryptedAuthState(folder, masterKey, accountId, options = {})
       return result;
     },
     set: async (data) => {
+      if (closed) return;
       for (const category of Object.keys(data)) {
         if (!state.keys[category]) state.keys[category] = {};
         for (const id of Object.keys(data[category])) {
@@ -161,8 +163,13 @@ async function useEncryptedAuthState(folder, masterKey, accountId, options = {})
   return {
     state: { creds, keys },
     saveCreds: async () => {
+      if (closed) return;
       state.creds = creds;
       await persist();
+    },
+    close: async () => {
+      closed = true;
+      await writeChain;
     }
   };
 }

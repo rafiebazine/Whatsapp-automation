@@ -145,14 +145,18 @@ function accountSessionFolder(root, account) {
 }
 
 class SessionManager extends EventEmitter {
-  constructor({ db, sessionsRoot, createAuthState }) {
+  constructor({ db, sessionsRoot, createAuthState, loadBaileys: loadBaileysImpl }) {
     super();
     this.db = db;
     this.sessionsRoot = sessionsRoot;
     this.createAuthState = createAuthState || useEncryptedAuthState;
+    this.loadBaileys = loadBaileysImpl || loadBaileys;
     this.accountMutationChain = Promise.resolve();
     this.masterKey = null;
     this.sockets = new Map();
+    this.startingAccounts = new Map();
+    this.stopEpochs = new Map();
+    this.authClosing = new Map();
     this.reconnectTimers = new Map();
     this.reconnectAttempts = new Map();
     this.manualStops = new Set();
@@ -283,7 +287,8 @@ class SessionManager extends EventEmitter {
     this.stopping = true;
     for (const timer of this.reconnectTimers.values()) clearTimeout(timer);
     this.reconnectTimers.clear();
-    for (const accountId of Array.from(this.sockets.keys())) {
+    const accountIds = new Set([...this.sockets.keys(), ...this.startingAccounts.keys()]);
+    for (const accountId of accountIds) {
       await this.stopAccount(accountId);
     }
     this.emit('accounts:update');
@@ -442,7 +447,34 @@ class SessionManager extends EventEmitter {
     this.emit('groups:update');
   }
 
-  async startAccount(accountId) {
+  startAccount(accountId) {
+    const pending = this.startingAccounts.get(accountId);
+    if (pending) return pending;
+    const run = this.openAccount(accountId);
+    this.startingAccounts.set(accountId, run);
+    const cleanup = () => {
+      if (this.startingAccounts.get(accountId) === run) this.startingAccounts.delete(accountId);
+    };
+    run.then(cleanup, cleanup);
+    return run;
+  }
+
+  retireEntry(accountId, entry) {
+    if (this.sockets.get(accountId) === entry) this.sockets.delete(accountId);
+    if (!entry.authClosed) {
+      const closing = Promise.resolve()
+        .then(() => (typeof entry.closeAuth === 'function' ? entry.closeAuth() : undefined))
+        .catch(() => {});
+      entry.authClosed = closing;
+      this.authClosing.set(accountId, closing);
+      closing.then(() => {
+        if (this.authClosing.get(accountId) === closing) this.authClosing.delete(accountId);
+      });
+    }
+    return entry.authClosed;
+  }
+
+  async openAccount(accountId) {
     if (this.stopping) return;
     const account = this.db.findAccount(accountId);
     if (!account) return;
@@ -455,6 +487,14 @@ class SessionManager extends EventEmitter {
       clearTimeout(existingTimer);
       this.reconnectTimers.delete(accountId);
     }
+
+    const epoch = this.stopEpochs.get(accountId) || 0;
+    const cancelled = () => this.stopping || !this.masterKey || (this.stopEpochs.get(accountId) || 0) !== epoch;
+
+    // A previous socket for this account must finish its last write before the file is re-read.
+    const closing = this.authClosing.get(accountId);
+    if (closing) await closing;
+    if (cancelled()) return;
 
     const folder = accountSessionFolder(this.sessionsRoot, account);
     let authState;
@@ -472,25 +512,36 @@ class SessionManager extends EventEmitter {
       this.emit('accounts:update');
       throw error;
     }
+    const abandon = async () => {
+      if (typeof authState.close === 'function') await authState.close();
+    };
+    if (cancelled()) return abandon();
 
-    const baileys = await loadBaileys();
+    const baileys = await this.loadBaileys();
     const makeWASocket = baileys.default;
     const {
       fetchLatestBaileysVersion,
       DisconnectReason,
       Browsers,
-      ALL_WA_PATCH_NAMES
+      ALL_WA_PATCH_NAMES,
+      DEFAULT_CONNECTION_CONFIG
     } = baileys;
 
     let version;
+    let versionTimer;
     try {
       version = await Promise.race([
         fetchLatestBaileysVersion().then((result) => result.version),
-        sleep(7000).then(() => undefined)
+        new Promise((resolve) => {
+          versionTimer = setTimeout(resolve, 7000);
+        })
       ]);
     } catch (error) {
       version = undefined;
+    } finally {
+      clearTimeout(versionTimer);
     }
+    if (cancelled() || this.sockets.has(accountId)) return abandon();
 
     const sock = makeWASocket({
       ...(version ? { version } : {}),
@@ -505,14 +556,20 @@ class SessionManager extends EventEmitter {
       connectTimeoutMs: 60000,
       defaultQueryTimeoutMs: 60000,
       keepAliveIntervalMs: 30000,
-      retryRequestDelayMs: 2000,
-      getMessage: async () => undefined
+      getMessage: async () => undefined,
+      // Baileys 6.7.24 buffers every key write into whichever transaction is open and drops them if it fails;
+      // Signal session updates must reach the store immediately or the ratchet rolls back.
+      makeSignalRepository: () => DEFAULT_CONNECTION_CONFIG.makeSignalRepository({
+        creds: authState.state.creds,
+        keys: authState.state.keys
+      })
     });
 
     const entry = {
       sock,
       connected: false,
       saveCreds: authState.saveCreds,
+      closeAuth: authState.close,
       syncing: false,
       authKeys: authState.state.keys,
       appStatePatchNames: ALL_WA_PATCH_NAMES,
@@ -548,7 +605,7 @@ class SessionManager extends EventEmitter {
           type: 'error',
           message: `${account.alias}: session credentials could not be saved. Re-link the account.`
         });
-        this.sockets.delete(accountId);
+        this.retireEntry(accountId, entry);
         try {
           sock.end(undefined);
         } catch (closeError) {
@@ -584,6 +641,7 @@ class SessionManager extends EventEmitter {
 
     sock.ev.on('connection.update', async (update) => {
       if (!this.db.findAccount(accountId)) return;
+      if (this.sockets.get(accountId) !== entry) return;
       try {
         const { connection, lastDisconnect, qr } = update;
         if (qr) {
@@ -662,7 +720,7 @@ class SessionManager extends EventEmitter {
               type: 'error',
               message: `${account.alias} was logged out of WhatsApp. Re-link the account in Settings.`
             });
-            this.sockets.delete(accountId);
+            this.retireEntry(accountId, entry);
             try {
               sock.end(undefined);
             } catch (error) {
@@ -674,7 +732,7 @@ class SessionManager extends EventEmitter {
           account.status = account.pausedForDay === this.db.todayKey() ? 'paused' : 'disconnected';
           this.saveBestEffort('session-disconnected');
           this.emit('accounts:update');
-          this.sockets.delete(accountId);
+          this.retireEntry(accountId, entry);
           this.scheduleReconnect(account.id);
         }
       } catch (error) {
@@ -823,24 +881,31 @@ class SessionManager extends EventEmitter {
 
   async stopAccount(accountId) {
     this.manualStops.add(accountId);
+    this.stopEpochs.set(accountId, (this.stopEpochs.get(accountId) || 0) + 1);
     const timer = this.reconnectTimers.get(accountId);
     if (timer) {
       clearTimeout(timer);
       this.reconnectTimers.delete(accountId);
     }
+    const starting = this.startingAccounts.get(accountId);
+    if (starting) await starting.catch(() => {});
     const entry = this.sockets.get(accountId);
-    if (!entry) return;
-    this.sockets.delete(accountId);
-    try {
-      entry.sock.end(undefined);
-    } catch (error) {
-      console.error('Failed to close socket:', error);
+    if (entry) {
+      const closed = this.retireEntry(accountId, entry);
+      try {
+        entry.sock.end(undefined);
+      } catch (error) {
+        console.error('Failed to close socket:', error);
+      }
+      await closed;
+      const account = this.db.findAccount(accountId);
+      if (account && account.status !== 'banned') {
+        account.status = account.pausedForDay === this.db.todayKey() ? 'paused' : 'disconnected';
+        this.saveBestEffort('session-stop');
+      }
     }
-    const account = this.db.findAccount(accountId);
-    if (account && account.status !== 'banned') {
-      account.status = account.pausedForDay === this.db.todayKey() ? 'paused' : 'disconnected';
-      this.saveBestEffort('session-stop');
-    }
+    const closing = this.authClosing.get(accountId);
+    if (closing) await closing;
   }
 
   async addAccount(alias) {
@@ -911,6 +976,12 @@ class SessionManager extends EventEmitter {
     return this.withAccountLock(async () => {
       const account = this.db.findAccount(accountId);
       if (!account) throw new Error('Account not found.');
+      this.stopEpochs.set(accountId, (this.stopEpochs.get(accountId) || 0) + 1);
+      const timer = this.reconnectTimers.get(accountId);
+      if (timer) clearTimeout(timer);
+      this.reconnectTimers.delete(accountId);
+      const starting = this.startingAccounts.get(accountId);
+      if (starting) await starting.catch(() => {});
       const entry = this.sockets.get(accountId);
       if (entry) {
         try {
@@ -922,11 +993,10 @@ class SessionManager extends EventEmitter {
             console.error('Failed to close the session during account removal.');
           }
         }
-        this.sockets.delete(accountId);
+        await this.retireEntry(accountId, entry);
       }
-      const timer = this.reconnectTimers.get(accountId);
-      if (timer) clearTimeout(timer);
-      this.reconnectTimers.delete(accountId);
+      const closing = this.authClosing.get(accountId);
+      if (closing) await closing;
       const folder = accountSessionFolder(this.sessionsRoot, account);
       const tombstone = this.tombstoneFolder(folder);
       try {

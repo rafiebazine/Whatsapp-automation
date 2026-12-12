@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Group Manager - User Guide</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #fafafa;
+            --bg-sidebar: #f8f9fa;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #9ca3af;
+            --border-color: #e5e7eb;
+            --accent-color: #25D366;
+            --accent-hover: #128C7E;
+            --danger-color: #dc2626;
+            --warning-color: #f59e0b;
+            --info-color: #34B7F1;
+            --success-bg: #dcfce7;
+            --warning-bg: #fef3c7;
+            --danger-bg: #fee2e2;
+            --info-bg: #e0f2fe;
+            --code-bg: #f3f4f6;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 16px;
+        }
+
+        /* Layout */
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 24px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h1 i {
+            color: var(--accent-color);
+        }
+
+        .sidebar-header span {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 4px;
+        }
+
+        .nav-section {
+            padding: 8px 20px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            margin: 2px 0;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.15s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .nav-link i {
+            width: 18px;
+            font-size: 14px;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 40px 60px;
+            max-width: 900px;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 40px 0 16px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 24px 0 12px;
+            color: var(--text-primary);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        .lead {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        /* Callouts */
+        .callout {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid;
+        }
+
+        .callout-info {
+            background: var(--info-bg);
+            border-color: var(--info-color);
+        }
+
+        .callout-warning {
+            background: var(--warning-bg);
+            border-color: var(--warning-color);
+        }
+
+        .callout-danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-color);
+        }
+
+        .callout-success {
+            background: var(--success-bg);
+            border-color: var(--accent-color);
+        }
+
+        .callout-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+
+        li {
+            margin: 8px 0;
+            color: var(--text-secondary);
+        }
+
+        /* State machine diagram */
+        .flow-diagram {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 24px 0;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin: 16px 0;
+        }
+
+        .flow-box {
+            background: white;
+            border: 2px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 200px;
+        }
+
+        .flow-box.active {
+            border-color: var(--accent-color);
+            background: var(--success-bg);
+        }
+
+        .flow-box.warning {
+            border-color: var(--warning-color);
+            background: var(--warning-bg);
+        }
+
+        .flow-box.danger {
+            border-color: var(--danger-color);
+            background: var(--danger-bg);
+        }
+
+        .flow-arrow {
+            margin: 0 16px;
+            color: var(--text-muted);
+        }
+
+        .flow-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .flow-vertical .flow-arrow {
+            margin: 8px 0;
+            transform: rotate(90deg);
+        }
+
+        /* Code */
+        code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 14px;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            color: var(--text-secondary);
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* Steps */
+        .steps {
+            counter-reset: step;
+        }
+
+        .step {
+            position: relative;
+            padding-left: 48px;
+            padding-bottom: 24px;
+            border-left: 2px solid var(--border-color);
+            margin-left: 16px;
+        }
+
+        .step:last-child {
+            border-left: 2px solid transparent;
+        }
+
+        .step::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: -17px;
+            width: 32px;
+            height: 32px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        /* Parameter table */
+        .param-table {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .param-table th {
+            background: var(--bg-sidebar);
+        }
+
+        .param-name {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fab fa-whatsapp"></i> Group Manager</h1>
+                <span>User Guide v1.0</span>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Getting Started</div>
+                <a href="#overview" class="nav-link active" onclick="showSection('overview')">
+                    <i class="fas fa-home"></i> Overview
+                </a>
+                <a href="#first-setup" class="nav-link" onclick="showSection('first-setup')">
+                    <i class="fas fa-rocket"></i> First Setup
+                </a>
+                <a href="#workflow" class="nav-link" onclick="showSection('workflow')">
+                    <i class="fas fa-sitemap"></i> Application Flow
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Features</div>
+                <a href="#accounts" class="nav-link" onclick="showSection('accounts')">
+                    <i class="fas fa-users"></i> Admin Accounts
+                </a>
+                <a href="#groups" class="nav-link" onclick="showSection('groups')">
+                    <i class="fas fa-layer-group"></i> Managing Groups
+                </a>
+                <a href="#members" class="nav-link" onclick="showSection('members')">
+                    <i class="fas fa-user-plus"></i> Add/Remove Members
+                </a>
+                <a href="#settings" class="nav-link" onclick="showSection('settings')">
+                    <i class="fas fa-cog"></i> Settings Explained
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Safety</div>
+                <a href="#security" class="nav-link" onclick="showSection('security')">
+                    <i class="fas fa-shield-alt"></i> Security Tips
+                </a>
+                <a href="#unofficial" class="nav-link" onclick="showSection('unofficial')">
+                    <i class="fas fa-exclamation-triangle"></i> Important Warnings
+                </a>
+                <a href="#avoid-ban" class="nav-link" onclick="showSection('avoid-ban')">
+                    <i class="fas fa-ban"></i> Avoid Getting Banned
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Testing</div>
+                <a href="#test-plan" class="nav-link" onclick="showSection('test-plan')">
+                    <i class="fas fa-vial"></i> Test Before Production
+                </a>
+                <a href="#integration" class="nav-link" onclick="showSection('integration')">
+                    <i class="fas fa-plug"></i> Integration Plan
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Reference</div>
+                <a href="#limits" class="nav-link" onclick="showSection('limits')">
+                    <i class="fas fa-info-circle"></i> Current Limits
+                </a>
+                <a href="#faq" class="nav-link" onclick="showSection('faq')">
+                    <i class="fas fa-question-circle"></i> FAQ
+                </a>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <h1>Welcome to WhatsApp Group Manager</h1>
+                <p class="lead">A desktop application to help you manage WhatsApp group members easily and safely.</p>
+
+                <div class="callout callout-info">
+                    <div class="callout-title"><i class="fas fa-info-circle"></i> What is this app?</div>
+                    <p>This app helps you add or remove members from your WhatsApp groups in bulk, using multiple admin accounts to spread the work safely.</p>
+                </div>
+
+                <h2>What You Can Do</h2>
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-link"></i></div>
+                        <h4>Connect Accounts</h4>
+                        <p>Link up to 4 WhatsApp accounts by scanning QR codes.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-layer-group"></i></div>
+                        <h4>Manage Groups</h4>
+                        <p>Add WhatsApp groups you're an admin of to track and manage.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-user-plus"></i></div>
+                        <h4>Add Members</h4>
+                        <p>Add members one by one or import from Excel/CSV files.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-user-minus"></i></div>
+                        <h4>Remove Members</h4>
+                        <p>Remove members safely with automatic delays between actions.</p>
+                    </div>
+                </div>
+
+                <h2>Key Benefits</h2>
+                <ul>
+                    <li><strong>Automatic pacing</strong> — The app waits between actions to avoid triggering WhatsApp's limits</li>
+                    <li><strong>Account rotation</strong> — Actions are spread across your admin accounts</li>
+                    <li><strong>Import from Excel</strong> — Add hundreds of phone numbers from a spreadsheet</li>
+                    <li><strong>Progress tracking</strong> — See exactly what's happening and what's left</li>
+                    <li><strong>Local storage</strong> — All your data stays on your computer</li>
+                </ul>
+            </section>
+
+            <!-- First Setup Section -->
+            <section id="first-setup" class="content-section">
+                <h1>First Time Setup</h1>
+                <p class="lead">Get the app running and connect your first WhatsApp account.</p>
+
+                <div class="callout callout-warning">
+                    <div class="callout-title"><i class="fas fa-exclamation-triangle"></i> Before You Start</div>
+                    <p>Use a test WhatsApp account first, not your main personal or business account. See the <a href="#test-plan" onclick="showSection('test-plan')">Test Plan</a> section.</p>
+                </div>
+
+                <h2>Step-by-Step Setup</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Launch the Application</div>
+                        <p>Start the WhatsApp Group Manager app. On Linux, you may need to run it with <code>--no-sandbox</code> flag.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Create Your Login</div>
+                        <p>Enter a username and a strong password (at least 12 characters). This protects your local data.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Save Your Recovery Key</div>
+                        <p>A recovery key will be shown <strong>only once</strong>. Write it down and store it safely! You need this if you forget your password.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Connect a WhatsApp Account</div>
+                        <p>Go to Settings → Add new admin. Enter a name for this account (like "Account 1"), then scan the QR code using WhatsApp on your phone (Settings → Linked Devices → Link a device).</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Add a Group</div>
+                        <p>Click "Add new group" on the home screen. Select your connected account, then choose a group where that account is an admin.</p>
+                    </div>
+                </div>
+
+                <div class="callout callout-success">
+                    <div class="callout-title"><i class="fas fa-check-circle"></i> You're Ready!</div>
+                    <p>Once you have an account connected and a group added, you can start managing members.</p>
+                </div>
+            </section>
+
+            <!-- Workflow Section -->
+            <section id="workflow" class="content-section">
+                <h1>Application Flow</h1>
+                <p class="lead">Understand how the app works from start to finish.</p>
+
+                <h2>Main Application States</h2>
+                <div class="flow-diagram">
+                    <div class="flow-vertical">
+                        <div class="flow-box"><i class="fas fa-lock"></i> Locked / Login Screen</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-box active"><i class="fas fa-home"></i> Home Screen (Groups List)</div>
+                        <div class="flow-arrow">↓</div>
+                        <div style="display: flex; gap: 20px; justify-content: center;">
+                            <div class="flow-box"><i class="fas fa-layer-group"></i> Group Details</div>
+                            <div class="flow-box"><i class="fas fa-cog"></i> Settings</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>Adding Members Flow</h2>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="flow-box"><i class="fas fa-layer-group"></i> Open Group</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-box"><i class="fas fa-bars"></i> Menu → Add Members</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-box"><i class="fas fa-plus"></i> Add Numbers</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-box"><i class="fas fa-check"></i> Confirm Add</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-box warning"><i class="fas fa-clock"></i> Job Running</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-box active"><i class="fas fa-check-double"></i> Complete</div>
+                    </div>
+                </div>
+
+                <h2>Job Status Explained</h2>
+                <table>
+                    <tr>
+                        <th>Status</th>
+                        <th>What It Means</th>
+                    </tr>
+                    <tr>
+                        <td><code>Queued</code></td>
+                        <td>Waiting to start. Other jobs may be running first.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Running</code></td>
+                        <td>Currently processing. You'll see progress updates.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Completed</code></td>
+                        <td>All members were processed successfully.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Partial</code></td>
+                        <td>Some members added, but some failed. Check errors.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Failed</code></td>
+                        <td>Job could not complete. Check the error message.</td>
+                    </tr>
+                </table>
+
+                <h2>Understanding Icons</h2>
+                <table>
+                    <tr>
+                        <th>Icon</th>
+                        <th>Meaning</th>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-clock" style="color: var(--warning-color);"></i> Clock</td>
+                        <td>A job is currently running for this group</td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-exclamation-triangle" style="color: var(--danger-color);"></i> Warning</td>
+                        <td>The last job had errors or there's an account issue</td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-circle" style="color: var(--accent-color);"></i> Green dot</td>
+                        <td>Account is connected and working</td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-circle" style="color: gray;"></i> Gray dot</td>
+                        <td>Account is disconnected</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- Admin Accounts Section -->
+            <section id="accounts" class="content-section">
+                <h1>Admin Accounts</h1>
+                <p class="lead">Connect up to 4 WhatsApp accounts to spread actions and work safely.</p>
+
+                <h2>Why Multiple Accounts?</h2>
+                <p>WhatsApp monitors unusual activity. When you add or remove many members quickly from one account, it might look suspicious. By using multiple admin accounts, the app can:</p>
+                <ul>
+                    <li>Spread actions across accounts so no single account does too much</li>
+                    <li>Respect daily limits for each account</li>
+                    <li>Continue working if one account has an issue</li>
+                </ul>
+
+                <h2>Connecting an Account</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Open Settings</div>
+                        <p>Click the gear icon in the top right corner.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Click "Add new admin"</div>
+                        <p>Enter a friendly name like "Sales Account" or "Account 2".</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Scan the QR Code</div>
+                        <p>Open WhatsApp on your phone → Settings → Linked Devices → Link a device. Point your camera at the QR code shown in the app.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Wait for Connection</div>
+                        <p>The app will show "Connected" once the link is successful.</p>
+                    </div>
+                </div>
+
+                <div class="callout callout-warning">
+                    <div class="callout-title"><i class="fas fa-exclamation-triangle"></i> Important</div>
+                    <p>The connected account must already be an admin of the groups you want to manage. The app cannot make an account an admin — that must be done in WhatsApp.</p>
+                </div>
+
+                <h2>Account Status</h2>
+                <table>
+                    <tr>
+                        <th>Status</th>
+                        <th>What It Means</th>
+                        <th>Action Needed</th>
+                    </tr>
+                    <tr>
+                        <td>Connected</td>
+                        <td>Account is working normally</td>
+                        <td>None</td>
+                    </tr>
+                    <tr>
+                        <td>Disconnected</td>
+                        <td>Lost connection to WhatsApp</td>
+                        <td>Check internet, may auto-reconnect</td>
+                    </tr>
+                    <tr>
+                        <td>Needs Relink</td>
+                        <td>WhatsApp logged out this device</td>
+                        <td>Relink by scanning QR again</td>
+                    </tr>
+                    <tr>
+                        <td>Paused</td>
+                        <td>Too many errors, paused for today</td>
+                        <td>Wait until tomorrow or check issues</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- Groups Section -->
+            <section id="groups" class="content-section">
+                <h1>Managing Groups</h1>
+                <p class="lead">Add WhatsApp groups to track and manage their members.</p>
+
+                <h2>Adding a Group</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Click "Add new group"</div>
+                        <p>From the home screen, click the add button.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Select an Admin Account</div>
+                        <p>Choose which connected account to use for fetching groups.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Choose Groups</div>
+                        <p>Select one or more groups where your account is an admin. Groups marked "Not admin" cannot be managed.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Confirm</div>
+                        <p>Click confirm and the groups will appear on your home screen.</p>
+                    </div>
+                </div>
+
+                <div class="callout callout-info">
+                    <div class="callout-title"><i class="fas fa-info-circle"></i> Note</div>
+                    <p>Adding a group to this app does NOT create or modify the group on WhatsApp. It only starts tracking it locally for member management.</p>
+                </div>
+
+                <h2>Group Details</h2>
+                <p>When you open a group, you'll see:</p>
+                <ul>
+                    <li>Group name and member count</li>
+                    <li>Last sync time</li>
+                    <li>List of all members with their names and phone numbers</li>
+                    <li>Admin badges for group admins</li>
+                    <li>Active and recent jobs for this group</li>
+                </ul>
+
+                <h2>Refreshing Group Data</h2>
+                <p>Click the <strong>Refresh</strong> button to get the latest member list from WhatsApp. Do this before adding or removing members to ensure your data is current.</p>
+
+                <h2>Deleting a Group</h2>
+                <p>Deleting a group removes it from this app only. It does NOT delete the actual WhatsApp group or remove any members. You'll need to type the exact group name to confirm.</p>
+            </section>
+
+            <!-- Members Section -->
+            <section id="members" class="content-section">
+                <h1>Adding & Removing Members</h1>
+                <p class="lead">Learn how to manage group members safely and efficiently.</p>
+
+                <h2>Adding Members</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Open the Group</div>
+                        <p>Click on the group you want to modify.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Open the Menu</div>
+                        <p>Click the three dots (⋮) menu and select "Add members".</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Add Phone Numbers</div>
+                        <p>Either type numbers one by one, or click "Import from Excel" to add many at once.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Review and Confirm</div>
+                        <p>Check the pending list, remove any mistakes, then click "Add (X)" to start.</p>
+                    </div>
+                </div>
+
+                <h2>Importing from Excel or CSV</h2>
+                <p>Prepare your file with two columns:</p>
+                <table>
+                    <tr>
+                        <th>Column A: number</th>
+                        <th>Column B: name</th>
+                    </tr>
+                    <tr>
+                        <td>+212612345678</td>
+                        <td>Ahmed Ben</td>
+                    </tr>
+                    <tr>
+                        <td>+1234567890</td>
+                        <td>John Doe</td>
+                    </tr>
+                </table>
+                <ul>
+                    <li>Use international format with + and country code</li>
+                    <li>A header row is optional</li>
+                    <li>Up to 5,000 rows can be imported at once</li>
+                    <li>Duplicate and invalid numbers are automatically skipped</li>
+                </ul>
+
+                <h2>Removing Members</h2>
+                <p>Works the same as adding, but choose "Remove members" from the menu. Numbers that aren't in the group are automatically ignored.</p>
+
+                <h2>How the Queue Works</h2>
+                <div class="callout callout-info">
+                    <div class="callout-title"><i class="fas fa-clock"></i> Understanding Delays</div>
+                    <p>The app intentionally waits between each action (25-90 seconds) to avoid triggering WhatsApp's spam detection. A job with 50 members might take 30-60 minutes to complete. This is normal and keeps your accounts safe!</p>
+                </div>
+
+                <ul>
+                    <li><strong>One action at a time</strong> — Only one add/remove happens at a time</li>
+                    <li><strong>Account rotation</strong> — The app automatically picks which admin account to use</li>
+                    <li><strong>Automatic pauses</strong> — After every 5 actions, there's a longer 3-6 minute pause</li>
+                    <li><strong>Quiet hours</strong> — No actions run between 11pm and 7am by default</li>
+                </ul>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="content-section">
+                <h1>Settings Explained</h1>
+                <p class="lead">Understanding every option in the settings page.</p>
+
+                <h2>Rotation & Pacing Settings</h2>
+                <table class="param-table">
+                    <tr>
+                        <th>Setting</th>
+                        <th>Default</th>
+                        <th>What It Does</th>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Daily cap per account</td>
+                        <td>20 actions</td>
+                        <td>Maximum add/remove actions one account can do per day. Keep this low!</td>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Delay between actions</td>
+                        <td>25-90 seconds</td>
+                        <td>Random wait time between each add/remove. Longer is safer.</td>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Batch size</td>
+                        <td>5 actions</td>
+                        <td>After this many actions, the app takes a longer break.</td>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Batch pause</td>
+                        <td>3-6 minutes</td>
+                        <td>How long to wait after completing a batch.</td>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Quiet hours</td>
+                        <td>11pm - 7am</td>
+                        <td>No actions run during these hours (mimics human behavior).</td>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Retry attempts</td>
+                        <td>3</td>
+                        <td>How many times to retry if an action fails temporarily.</td>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Auto-pause on errors</td>
+                        <td>3 failures</td>
+                        <td>After this many consecutive failures, pause the account for the day.</td>
+                    </tr>
+                </table>
+
+                <div class="callout callout-warning">
+                    <div class="callout-title"><i class="fas fa-exclamation-triangle"></i> Don't Increase Limits Too Fast</div>
+                    <p>Start with low defaults. Only increase limits gradually after weeks of trouble-free operation. Higher limits increase the risk of account restrictions.</p>
+                </div>
+
+                <h2>Local Security Settings</h2>
+                <table class="param-table">
+                    <tr>
+                        <th>Setting</th>
+                        <th>Default</th>
+                        <th>What It Does</th>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Auto-lock timeout</td>
+                        <td>15 minutes</td>
+                        <td>Automatically locks the app after this much idle time.</td>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Lock now</td>
+                        <td>—</td>
+                        <td>Immediately locks the app without logging out.</td>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Change password</td>
+                        <td>—</td>
+                        <td>Update your login password. Requires current password.</td>
+                    </tr>
+                    <tr>
+                        <td class="param-name">Regenerate recovery key</td>
+                        <td>—</td>
+                        <td>Creates a new recovery key. The old one stops working.</td>
+                    </tr>
+                </table>
+
+                <h2>Local Data</h2>
+                <p>Shows where your data is stored on your computer. This folder contains:</p>
+                <ul>
+                    <li>Your encrypted login credentials</li>
+                    <li>Encrypted WhatsApp session data</li>
+                    <li>Group and member information</li>
+                    <li>Job history</li>
+                </ul>
+
+                <div class="callout callout-danger">
+                    <div class="callout-title"><i class="fas fa-trash"></i> Warning</div>
+                    <p>Deleting this folder erases all your data. You'll need to set up fresh and relink all WhatsApp accounts.</p>
+                </div>
+            </section>
+
+            <!-- Security Section -->
+            <section id="security" class="content-section">
+                <h1>Security Recommendations</h1>
+                <p class="lead">Keep your data and accounts safe with these best practices.</p>
+
+                <h2>Password Security</h2>
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-key"></i></div>
+                        <h4>Use a Strong Password</h4>
+                        <p>At least 12 characters with mix of letters, numbers, and symbols.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-lock"></i></div>
+                        <h4>Keep Recovery Key Safe</h4>
+                        <p>Write it down and store offline. This is your only backup if you forget your password.</p>
+                    </div>
+                </div>
+
+                <h2>Computer Security</h2>
+                <ul>
+                    <li><strong>Lock when away</strong> — Always lock the app or your computer when not in use</li>
+                    <li><strong>Keep software updated</strong> — Use the latest version of this app</li>
+                    <li><strong>Secure your computer</strong> — Use a strong login password for your computer</li>
+                    <li><strong>Be careful with backups</strong> — The app data folder contains encrypted session keys</li>
+                </ul>
+
+                <h2>Account Safety</h2>
+                <ul>
+                    <li><strong>Use test accounts first</strong> — Don't start with your main accounts</li>
+                    <li><strong>Keep daily limits low</strong> — Default settings are designed for safety</li>
+                    <li><strong>Monitor for issues</strong> — Watch for "Needs Relink" or error messages</li>
+                    <li><strong>Don't share accounts</strong> — Each linked device appears in WhatsApp</li>
+                </ul>
+
+                <div class="callout callout-success">
+                    <div class="callout-title"><i class="fas fa-shield-alt"></i> Built-in Protections</div>
+                    <ul>
+                        <li>All data is encrypted on your computer</li>
+                        <li>Sessions are protected with strong encryption</li>
+                        <li>No data is sent to external servers (only to WhatsApp)</li>
+                        <li>Auto-lock protects when you're away</li>
+                        <li>Sensitive actions require password confirmation</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Unofficial Warning Section -->
+            <section id="unofficial" class="content-section">
+                <h1>Important Warnings</h1>
+                <p class="lead">Please read and understand these warnings before using this app.</p>
+
+                <div class="callout callout-danger">
+                    <div class="callout-title"><i class="fas fa-exclamation-circle"></i> This is NOT an Official WhatsApp App</div>
+                    <p>This application uses unofficial methods to interact with WhatsApp. It is NOT endorsed, sponsored, or approved by WhatsApp or Meta.</p>
+                </div>
+
+                <h2>What This Means</h2>
+                <ul>
+                    <li><strong>Terms of Service</strong> — Using automation tools may violate WhatsApp's Terms of Service</li>
+                    <li><strong>No Guarantees</strong> — WhatsApp can change their systems at any time, breaking this app</li>
+                    <li><strong>Account Risk</strong> — Your WhatsApp accounts may be restricted or banned</li>
+                    <li><strong>No Support</strong> — WhatsApp will not help with issues caused by this app</li>
+                </ul>
+
+                <h2>Use at Your Own Risk</h2>
+                <div class="callout callout-warning">
+                    <div class="callout-title"><i class="fas fa-balance-scale"></i> You Are Responsible</div>
+                    <p>By using this app, you accept full responsibility for any consequences, including but not limited to:</p>
+                    <ul>
+                        <li>Temporary or permanent WhatsApp account restrictions</li>
+                        <li>Loss of access to WhatsApp features</li>
+                        <li>Inability to send or receive messages</li>
+                        <li>Complete ban from WhatsApp services</li>
+                    </ul>
+                </div>
+
+                <h2>When NOT to Use This App</h2>
+                <ul>
+                    <li>If you can't afford to lose the WhatsApp accounts</li>
+                    <li>For mission-critical business communications</li>
+                    <li>When official WhatsApp Business API is available</li>
+                    <li>If you're not willing to follow safety guidelines</li>
+                </ul>
+
+                <h2>Alternatives to Consider</h2>
+                <table>
+                    <tr>
+                        <th>Need</th>
+                        <th>Official Alternative</th>
+                    </tr>
+                    <tr>
+                        <td>Business messaging</td>
+                        <td>WhatsApp Business API (official, paid)</td>
+                    </tr>
+                    <tr>
+                        <td>Group management</td>
+                        <td>WhatsApp Communities (official feature)</td>
+                    </tr>
+                    <tr>
+                        <td>Bulk messaging</td>
+                        <td>WhatsApp Broadcast Lists (official, limited)</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- Avoid Ban Section -->
+            <section id="avoid-ban" class="content-section">
+                <h1>How to Avoid Getting Banned</h1>
+                <p class="lead">Follow these guidelines to minimize the risk of WhatsApp restrictions.</p>
+
+                <div class="callout callout-warning">
+                    <div class="callout-title"><i class="fas fa-shield-alt"></i> No Guarantee</div>
+                    <p>Even following all guidelines, there is always some risk. WhatsApp's detection systems are constantly evolving.</p>
+                </div>
+
+                <h2>Golden Rules</h2>
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-tachometer-alt"></i></div>
+                        <h4>Keep It Slow</h4>
+                        <p>Never increase speed settings. The defaults are designed to be safe.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-users"></i></div>
+                        <h4>Use Multiple Accounts</h4>
+                        <p>Spread actions across 2-4 admin accounts.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-moon"></i></div>
+                        <h4>Respect Quiet Hours</h4>
+                        <p>Don't run actions at night — it looks unnatural.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-calendar-alt"></i></div>
+                        <h4">Low Daily Limits</h4>
+                        <p>Keep per-account limits at 20 or below.</p>
+                    </div>
+                </div>
+
+                <h2>Specific Recommendations</h2>
+                <table>
+                    <tr>
+                        <th>Do</th>
+                        <th>Don't</th>
+                    </tr>
+                    <tr>
+                        <td>Start with test accounts</td>
+                        <td>Use your main account first</td>
+                    </tr>
+                    <tr>
+                        <td>Wait weeks before increasing limits</td>
+                        <td>Max out limits on day one</td>
+                    </tr>
+                    <tr>
+                        <td>Use aged WhatsApp accounts (months old)</td>
+                        <td>Create new accounts just for automation</td>
+                    </tr>
+                    <tr>
+                        <td>Add people who expect to be added</td>
+                        <td>Add random numbers or purchased lists</td>
+                    </tr>
+                    <tr>
+                        <td>Stop if you see warnings</td>
+                        <td>Ignore error messages and continue</td>
+                    </tr>
+                    <tr>
+                        <td>Spread work over multiple days</td>
+                        <td>Try to add 1000 members in one day</td>
+                    </tr>
+                </table>
+
+                <h2>Warning Signs to Watch For</h2>
+                <ul>
+                    <li><i class="fas fa-exclamation-triangle" style="color: var(--warning-color);"></i> Account repeatedly disconnects</li>
+                    <li><i class="fas fa-exclamation-triangle" style="color: var(--warning-color);"></i> Many "failed to add" errors in a row</li>
+                    <li><i class="fas fa-exclamation-triangle" style="color: var(--warning-color);"></i> WhatsApp asks to verify your phone number</li>
+                    <li><i class="fas fa-exclamation-triangle" style="color: var(--warning-color);"></i> Messages aren't being delivered</li>
+                    <li><i class="fas fa-exclamation-triangle" style="color: var(--danger-color);"></i> "This account cannot use WhatsApp" message</li>
+                </ul>
+
+                <h2>If Something Goes Wrong</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Stop immediately</div>
+                        <p>Pause all jobs and don't start new ones.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Wait</div>
+                        <p>Give it at least 24-48 hours before trying anything.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Reduce settings</div>
+                        <p>Lower your daily limits and increase delays.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Resume slowly</div>
+                        <p>Start with just a few actions per day and monitor carefully.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Test Plan Section -->
+            <section id="test-plan" class="content-section">
+                <h1>Test Before Production</h1>
+                <p class="lead">Never start with your main accounts. Follow this test plan first.</p>
+
+                <div class="callout callout-danger">
+                    <div class="callout-title"><i class="fas fa-exclamation-circle"></i> Critical Warning</div>
+                    <p>Do NOT use your primary WhatsApp accounts or important groups for initial testing. Use test accounts and test groups that you can afford to lose.</p>
+                </div>
+
+                <h2>What You Need for Testing</h2>
+                <ul>
+                    <li>1-2 WhatsApp accounts that are NOT your main accounts</li>
+                    <li>A test WhatsApp group created just for testing</li>
+                    <li>A few phone numbers you can safely add and remove</li>
+                    <li>A test spreadsheet with sample data</li>
+                </ul>
+
+                <h2>Test Checklist</h2>
+                <table>
+                    <tr>
+                        <th>Test</th>
+                        <th>What to Verify</th>
+                    </tr>
+                    <tr>
+                        <td>1. First Launch</td>
+                        <td>Setup screen appears, password validation works, recovery key shown once</td>
+                    </tr>
+                    <tr>
+                        <td>2. Login/Logout</td>
+                        <td>Wrong password rejected, correct password works, logout clears session</td>
+                    </tr>
+                    <tr>
+                        <td>3. Link Account</td>
+                        <td>QR appears, scan works, account shows as connected</td>
+                    </tr>
+                    <tr>
+                        <td>4. Add Group</td>
+                        <td>Groups load, non-admin groups marked, group appears on home</td>
+                    </tr>
+                    <tr>
+                        <td>5. View Members</td>
+                        <td>Member list loads, shows phone numbers, shows admin badges</td>
+                    </tr>
+                    <tr>
+                        <td>6. Add One Member</td>
+                        <td>Number added to pending, job starts, member appears in group</td>
+                    </tr>
+                    <tr>
+                        <td>7. Remove Member</td>
+                        <td>Job starts, member removed from group</td>
+                    </tr>
+                    <tr>
+                        <td>8. Import Excel</td>
+                        <td>File loads, duplicates filtered, batch job starts</td>
+                    </tr>
+                    <tr>
+                        <td>9. Auto-Lock</td>
+                        <td>App locks after timeout, requires password to unlock</td>
+                    </tr>
+                    <tr>
+                        <td>10. App Restart</td>
+                        <td>Jobs resume, accounts still connected, data persists</td>
+                    </tr>
+                </table>
+
+                <h2>Sample Test Data</h2>
+                <p>Create a file called <code>test-members.csv</code>:</p>
+                <pre><code>number,name
++212600000001,Test Person One
++212600000002,Test Person Two
++212600000002,Duplicate Entry
+invalid,Invalid Number
++212600000003,Test Person Three</code></pre>
+                <p>This tests: valid numbers, duplicate handling, and invalid number filtering.</p>
+            </section>
+
+            <!-- Integration Plan Section -->
+            <section id="integration" class="content-section">
+                <h1>Integration Plan</h1>
+                <p class="lead">A step-by-step guide to safely start using the app for real work.</p>
+
+                <h2>Phase 1: Testing (Week 1)</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Set up with test accounts</div>
+                        <p>Create or use existing test WhatsApp accounts. Don't use your main accounts yet.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Create a test group</div>
+                        <p>Make a new WhatsApp group specifically for testing.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Run through the test checklist</div>
+                        <p>Complete all items in the test plan above.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Add and remove 10-20 test members</div>
+                        <p>Verify everything works correctly over several days.</p>
+                    </div>
+                </div>
+
+                <h2>Phase 2: Limited Production (Weeks 2-3)</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Connect one production account</div>
+                        <p>Add one of your real admin accounts, keeping test accounts as backup.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Start with a non-critical group</div>
+                        <p>Choose a group where mistakes won't cause major problems.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Process small batches only</div>
+                        <p>Add or remove just 5-10 members at a time.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Monitor closely for one week</div>
+                        <p>Watch for any warnings or issues before expanding.</p>
+                    </div>
+                </div>
+
+                <h2>Phase 3: Full Production (Week 4+)</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-title">Connect additional accounts</div>
+                        <p>Add more admin accounts for better rotation.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Add more groups gradually</div>
+                        <p>Don't add all your groups at once. Space it out.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Increase batch sizes slowly</div>
+                        <p>As you gain confidence, process larger batches.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-title">Keep monitoring</div>
+                        <p>Continue watching for issues even after things are running smoothly.</p>
+                    </div>
+                </div>
+
+                <div class="callout callout-success">
+                    <div class="callout-title"><i class="fas fa-check-circle"></i> Success Criteria</div>
+                    <p>You're ready for the next phase when:</p>
+                    <ul>
+                        <li>No account disconnections or errors for 7 days</li>
+                        <li>All test jobs completed successfully</li>
+                        <li>You understand all features and settings</li>
+                        <li>You have a backup plan if something goes wrong</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Limits Section -->
+            <section id="limits" class="content-section">
+                <h1>Current Limitations</h1>
+                <p class="lead">What the app can and cannot do in this version.</p>
+
+                <h2>Technical Limits</h2>
+                <table>
+                    <tr>
+                        <th>Limit</th>
+                        <th>Value</th>
+                        <th>Notes</th>
+                    </tr>
+                    <tr>
+                        <td>Admin accounts</td>
+                        <td>4 maximum</td>
+                        <td>Connect up to 4 WhatsApp accounts</td>
+                    </tr>
+                    <tr>
+                        <td>Import file size</td>
+                        <td>8 MB</td>
+                        <td>Maximum spreadsheet file size</td>
+                    </tr>
+                    <tr>
+                        <td>Rows per import</td>
+                        <td>5,000</td>
+                        <td>Maximum phone numbers per file</td>
+                    </tr>
+                    <tr>
+                        <td>Default daily actions</td>
+                        <td>20 per account</td>
+                        <td>Configurable but keep low for safety</td>
+                    </tr>
+                </table>
+
+                <h2>What's NOT Supported</h2>
+                <ul>
+                    <li><i class="fas fa-times" style="color: var(--danger-color);"></i> <strong>Sending messages</strong> — This app only manages group membership</li>
+                    <li><i class="fas fa-times" style="color: var(--danger-color);"></i> <strong>Creating groups</strong> — You must create groups in WhatsApp first</li>
+                    <li><i class="fas fa-times" style="color: var(--danger-color);"></i> <strong>Deleting WhatsApp groups</strong> — Delete only removes from this app</li>
+                    <li><i class="fas fa-times" style="color: var(--danger-color);"></i> <strong>Making accounts admin</strong> — Promotion must be done in WhatsApp</li>
+                    <li><i class="fas fa-times" style="color: var(--danger-color);"></i> <strong>Multi-user access</strong> — This is a single-user local app</li>
+                    <li><i class="fas fa-times" style="color: var(--danger-color);"></i> <strong>Cloud sync</strong> — Data stays on your computer only</li>
+                    <li><i class="fas fa-times" style="color: var(--danger-color);"></i> <strong>Automatic ban detection</strong> — You need to watch for signs manually</li>
+                </ul>
+
+                <h2>Known Issues</h2>
+                <ul>
+                    <li><strong>LID-only members</strong> — Some members may show a technical ID instead of phone number. They can still be managed.</li>
+                    <li><strong>Name resolution</strong> — Not all contacts will show names, especially if they're not in your phone contacts.</li>
+                    <li><strong>Reconnection</strong> — Accounts may sometimes disconnect. The app tries to reconnect automatically.</li>
+                    <li><strong>Uncertain states</strong> — If the app crashes during an action, some items may show as "needs review".</li>
+                </ul>
+
+                <h2>Platform Support</h2>
+                <table>
+                    <tr>
+                        <th>Platform</th>
+                        <th>Status</th>
+                    </tr>
+                    <tr>
+                        <td>Windows</td>
+                        <td><i class="fas fa-check" style="color: var(--accent-color);"></i> Supported (installer and portable)</td>
+                    </tr>
+                    <tr>
+                        <td>Linux</td>
+                        <td><i class="fas fa-check" style="color: var(--accent-color);"></i> Supported (AppImage)</td>
+                    </tr>
+                    <tr>
+                        <td>macOS</td>
+                        <td><i class="fas fa-minus" style="color: var(--warning-color);"></i> Not tested</td>
+                    </tr>
+                    <tr>
+                        <td>Mobile</td>
+                        <td><i class="fas fa-times" style="color: var(--danger-color);"></i> Not supported (desktop only)</td>
+                    </tr>
+                </table>
+            </section>
+
+            <!-- FAQ Section -->
+            <section id="faq" class="content-section">
+                <h1>Frequently Asked Questions</h1>
+                <p class="lead">Common questions and answers.</p>
+
+                <h3>Can I use this with WhatsApp Business accounts?</h3>
+                <p>Yes, you can link WhatsApp Business accounts the same way as regular accounts. However, the same risks apply.</p>
+
+                <h3>What happens if I forget my password?</h3>
+                <p>Use your recovery key to reset your password. If you've lost both, you'll need to delete the app data folder and start fresh — all data and linked accounts will be lost.</p>
+
+                <h3>Why does adding members take so long?</h3>
+                <p>The app intentionally waits between actions to avoid triggering WhatsApp's spam detection. This is for your protection.</p>
+
+                <h3>Can multiple people use the same app installation?</h3>
+                <p>No, this is a single-user application. Each computer needs its own installation with its own login.</p>
+
+                <h3>Will my linked accounts stay connected when I restart my computer?</h3>
+                <p>Yes, session data is encrypted and saved locally. Accounts will reconnect automatically when you launch the app.</p>
+
+                <h3>Can I run jobs overnight?</h3>
+                <p>By default, no actions run between 11pm and 7am (quiet hours). You can change this in settings, but it's not recommended.</p>
+
+                <h3>What does "Needs Review" mean?</h3>
+                <p>If the app couldn't confirm whether an action succeeded (like a crash during processing), those items are marked for manual review. Check the actual WhatsApp group to verify.</p>
+
+                <h3>Can I export my data?</h3>
+                <p>Currently, there's no export feature. All data is stored encrypted on your computer.</p>
+
+                <h3>Is my data sent anywhere?</h3>
+                <p>No. The app only communicates with WhatsApp's servers. No data is sent to any other server.</p>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Find and activate the clicked link
+            document.querySelector(`a[href="#${sectionId}"]`).classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Handle initial hash
+        if (window.location.hash) {
+            const sectionId = window.location.hash.substring(1);
+            if (document.getElementById(sectionId)) {
+                showSection(sectionId);
+            }
+        }
+    </script>
+</body>
+</html>
