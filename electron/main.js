@@ -1,6 +1,5 @@
-const { app, BrowserWindow, ipcMain, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, protocol } = require('electron');
 const path = require('path');
-const { pathToFileURL, fileURLToPath } = require('url');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const { Database } = require('./db');
@@ -73,8 +72,33 @@ const DATA_DIR = process.env.WGM_DATA_DIR
 const DB_FILE = path.join(DATA_DIR, 'whatsapp-group-manager.json');
 const VAULT_FILE = path.join(DATA_DIR, 'auth-vault.json');
 const SESSIONS_DIR = path.join(DATA_DIR, 'sessions');
-const TRUSTED_PATH = path.join(__dirname, '..', 'src', 'index.html');
-const TRUSTED_URL = pathToFileURL(TRUSTED_PATH).href;
+const APP_SCHEME = 'wgm';
+const APP_HOST = 'app';
+const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
+const TRUSTED_URL = `${APP_ORIGIN}/index.html`;
+const APP_MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2'
+};
+
+protocol.registerSchemesAsPrivileged([{
+  scheme: APP_SCHEME,
+  privileges: {
+    standard: true,
+    secure: true,
+    supportFetchAPI: true,
+    stream: true
+  }
+}]);
 const PUBLIC_CHANNELS = new Set([
   'auth:status',
   'auth:setup',
@@ -94,6 +118,34 @@ function broadcast(channel, payload) {
       }
     }
   }
+}
+
+function registerAppProtocol() {
+  const srcRoot = path.join(app.getAppPath(), 'src');
+  protocol.handle(APP_SCHEME, async (request) => {
+    try {
+      const url = new URL(request.url);
+      if (url.host !== APP_HOST) {
+        return new Response('Not found', { status: 404 });
+      }
+      const relativePath = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
+      const filePath = path.resolve(srcRoot, relativePath);
+      if (filePath !== srcRoot && !filePath.startsWith(`${srcRoot}${path.sep}`)) {
+        return new Response('Not found', { status: 404 });
+      }
+      const data = await fs.promises.readFile(filePath);
+      const contentType = APP_MIME_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+      return new Response(data, {
+        headers: {
+          'content-type': contentType,
+          'x-content-type-options': 'nosniff'
+        }
+      });
+    } catch (error) {
+      return new Response('Not found', { status: 404 });
+    }
+  });
+  startupLog('Registered app protocol');
 }
 
 async function finishUnlock(dek, options = {}) {
@@ -343,7 +395,8 @@ function trustedSender(event) {
   const frame = event && event.senderFrame;
   if (!frame || frame.parent) return false;
   try {
-    return fileURLToPath(frame.url) === TRUSTED_PATH;
+    const url = new URL(frame.url);
+    return url.protocol === `${APP_SCHEME}:` && url.host === APP_HOST && url.pathname === '/index.html';
   } catch (error) {
     return false;
   }
@@ -633,10 +686,10 @@ function createWindow() {
     showWindow('fallback-timeout');
   }, 5000);
 
-  mainWindow.loadFile(TRUSTED_PATH).catch((error) => {
-    startupError('loadFile failed', error);
+  mainWindow.loadURL(TRUSTED_URL).catch((error) => {
+    startupError('loadURL failed', error);
     showWindowLoadError(error && error.message ? error.message : 'The application files could not be loaded.');
-    showWindow('loadFile-catch');
+    showWindow('loadURL-catch');
   });
   mainWindow.on('closed', () => {
     if (showFallbackTimer) clearTimeout(showFallbackTimer);
@@ -1089,6 +1142,7 @@ async function boot() {
   await stage('Starting auto-lock', () => startAutoLockTimer());
   await stage('Wiring events', () => wireEvents());
   await stage('Registering IPC', () => registerIpc());
+  await stage('Registering app protocol', () => registerAppProtocol());
   await stage('Creating window', () => createWindow());
   startupLog('Application ready');
 }

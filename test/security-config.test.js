@@ -55,6 +55,15 @@ test('renderer snapshot does not expose vault material or encryption keys', () =
   }
 });
 
+test('packaged renderer loads from a restricted custom protocol', () => {
+  const main = read('electron/main.js');
+  assert.match(main, /registerSchemesAsPrivileged/);
+  assert.match(main, /scheme:\s*APP_SCHEME/);
+  assert.match(main, /protocol\.handle\(APP_SCHEME/);
+  assert.match(main, /mainWindow\.loadURL\(TRUSTED_URL\)/);
+  assert.ok(!main.includes('.loadFile('));
+});
+
 test('browser window enforces sandbox and packaged-only devtools', () => {
   const main = read('electron/main.js');
   assert.match(main, /sandbox:\s*true/);
