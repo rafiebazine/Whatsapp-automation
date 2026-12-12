@@ -3,7 +3,8 @@ const { flipFuses, FuseVersion, FuseV1Options } = require('@electron/fuses');
 
 module.exports = async function afterPack(context) {
   const executableName = context.packager.executableName || context.packager.appInfo.productFilename;
-  const executable = `${executableName}${process.platform === 'win32' ? '.exe' : ''}`;
+  const targetPlatform = context.electronPlatformName || context.packager.platform.name;
+  const executable = `${executableName}${targetPlatform === 'win32' ? '.exe' : ''}`;
   const electronPath = path.join(context.appOutDir, executable);
   await flipFuses(electronPath, {
     version: FuseVersion.V1,
